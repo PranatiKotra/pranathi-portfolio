@@ -10,9 +10,9 @@
       "role": "Packaged App Development Associate",
       "dates": "May 2026 – Present",
       "meta": "Pune · Joined 22 May 2026",
-      "scope": "Enterprise applications · Professional training",
+      "scope": "Enterprise applications · Technical training",
       "points": [
-        "Undertook PLM and enterprise analytics preparation in 3DEXPERIENCE, ENOVIA and NETVIBES, focusing on product information relationships, metadata and data preparation.",
+        "Technical training in 3DEXPERIENCE, ENOVIA and NETVIBES, focused on product information relationships, metadata and data preparation.",
         "Training included Data Factory Studio and Data Perspective Studio, with exposure to enterprise data preparation and analytical perspectives."
       ]
     },
@@ -51,11 +51,47 @@
     }
   ],
   "skills": [
-    {"title":"Programming & databases","items":"Python · SQL · PySpark · Spark SQL · MySQL","evidence":"PySpark & SQL in project code; MySQL through training.","href":"projects/fire-incidents.html","link":"See the implementation"},
-    {"title":"Data engineering","items":"Databricks · Apache Spark · Delta Lake · Auto Loader · Structured Streaming · ETL · DLT","evidence":"Batch and streaming learning-project code; DLT definitions.","href":"projects/fire-incidents.html","link":"Explore the fire pipeline"},
-    {"title":"Data architecture","items":"Medallion architecture · Data warehousing · Dimensional modelling · Data quality","evidence":"Medallion pipeline definitions; warehousing, modelling and quality foundations through training.","href":"#experience","link":"Training background"},
-    {"title":"Cloud & governance","items":"Microsoft Azure · Azure Databricks · Unity Catalog","evidence":"DP-750 certification and training knowledge. Project code uses hive_metastore and DBFS.","href":"#certifications","link":"View certification"},
-    {"title":"Enterprise applications","items":"3DEXPERIENCE · ENOVIA · NETVIBES · Data Factory Studio · Data Perspective Studio","evidence":"Professional training in PLM and enterprise analytics. Data Factory Studio is a NETVIBES tool.","href":"#experience","link":"Accenture experience"},
-    {"title":"Analytics","items":"Power BI · Pandas · Excel · Operational analytics","evidence":"Power BI and Excel in internships; Pandas in academic exercises.","href":"#experience","link":"Analytics experience"}
+    {
+      "title": "Programming & databases",
+      "items": "Python · SQL · PySpark · Spark SQL · MySQL",
+      "evidence": "PySpark and SQL in the fire incident project; MySQL fundamentals through training.",
+      "href": "projects/fire-incidents.html",
+      "link": "See the implementation"
+    },
+    {
+      "title": "Data engineering",
+      "items": "Databricks · Apache Spark · Delta Lake · Auto Loader · Structured Streaming · ETL · DLT",
+      "evidence": "Batch SQL, incremental file ingestion and declarative lakehouse design in the fire incident project.",
+      "href": "projects/fire-incidents.html",
+      "link": "Explore the fire pipeline"
+    },
+    {
+      "title": "Data architecture",
+      "items": "Medallion architecture · Data warehousing · Dimensional modelling · Data quality",
+      "evidence": "Medallion architecture in the project; warehousing, modelling and data-quality fundamentals through training.",
+      "href": "#experience",
+      "link": "Training background"
+    },
+    {
+      "title": "Cloud & governance",
+      "items": "Microsoft Azure · Azure Databricks · Unity Catalog",
+      "evidence": "Azure Databricks certification, with Unity Catalog fundamentals through study and training.",
+      "href": "#certifications",
+      "link": "View certification"
+    },
+    {
+      "title": "Enterprise applications",
+      "items": "3DEXPERIENCE · ENOVIA · NETVIBES · Data Factory Studio · Data Perspective Studio",
+      "evidence": "Technical training in PLM and enterprise analytics. Data Factory Studio is a NETVIBES tool.",
+      "href": "#experience",
+      "link": "Accenture experience"
+    },
+    {
+      "title": "Analytics",
+      "items": "Power BI · Pandas · Excel · Operational analytics",
+      "evidence": "Power BI and Excel during internships; Pandas in Python exercises.",
+      "href": "#experience",
+      "link": "Analytics experience"
+    }
   ]
 }

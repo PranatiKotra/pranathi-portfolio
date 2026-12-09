@@ -17,6 +17,7 @@ from reportlab.pdfbase.ttfonts import TTFont as PDFTTFont
 from reportlab.lib.utils import ImageReader
 from fontTools.ttLib import TTFont
 from review_documents import write_documents,website_markdown,ROOT,OUT
+from final_review_documents import update_final_documents
 
 SHOTS=OUT/'screenshots';VISUAL=ROOT/'portfolio_visual_review'
 TEMP=ROOT/'.review/pdf-work';TEMP.mkdir(parents=True,exist_ok=True)
@@ -115,15 +116,15 @@ class ReviewPDF:
             self.image(im,x+(502-w)/2,745-h,w,h)
         self.paragraph('The refinement introduces a named portrait treatment, clearer professional positioning and more immediate credibility. The original photograph is retained. Comparisons show composition; subsequent pages preserve readable detail.',y=119,size=12,width=1035)
     def cover(self,data,complete):
-        self.page('A clear engineering direction.\nA stronger personal identity.','Executive assessment')
+        self.page('A human voice.\nInteractive architecture.','Executive assessment')
         y=730
         y=self.paragraph('Pranathi Kotra\nData Engineering / Azure Databricks / Analytics',y=y,size=25,width=470)
-        y=self.paragraph('Final refinement: personal hero, prominent Accenture / Qualcomm / DP-750 signals, an implemented learning-project case study, separate professional analytics, and a quieter planned lab.',y=y,size=17,width=470)
+        y=self.paragraph('Final refinement: natural first-person content, directly selectable isometric layers, synchronized architecture nodes and a consistent system-aware light/dark appearance. The approved visual foundation is preserved.',y=y,size=17,width=470)
         y=self.paragraph('Decision: ready for independent visual assessment. Owner approval remains required. No production push, merge or deployment has occurred.',y=y,size=17,width=470)
         self.image(Image.open(SHOTS/'home-desktop-light-hero.png'),570,355,532,369.4)
         self.paragraph('What is included',x=570,y=310,size=20,width=510)
         self.paragraph(('Complete screenshot sequences at readable scale, all project pages, mobile/tablet/dark views, technical findings, QA and a deployment-readiness assessment.' if complete else 'Selected high-resolution screenshots, before/after comparisons, design rationale and remaining improvements. The complete offline package carries the exhaustive page-by-page evidence.'),x=570,y=265,size=15,width=510)
-        self.paragraph(f'{len(data["qa"]["routes"])} responsive checks passed / {len(data["axe"])} accessibility runs / {data["static"]["local_references_checked"]} local references validated.\nThe standalone HTML embeds all 110 source PNG screenshots; separate originals are included.',y=127,size=13,width=1050)
+        self.paragraph(f'{len(data["qa"]["routes"])} responsive checks passed / {len(data["axe"])} accessibility runs / {data["static"]["local_references_checked"]} local references validated.\nThe standalone HTML embeds all {len(list(SHOTS.glob("*.png")))} source PNG screenshots and two browser-captured GIFs.',y=127,size=13,width=1050)
     def findings(self,data):
         self.page('Measured quality. Explicit limits.','Final deployment readiness assessment')
         y=self.paragraph('Lighthouse local lab results',size=23)
@@ -138,6 +139,16 @@ class ReviewPDF:
         self.paragraph('Keep the current redesign branch, original assets, CNAME and Pages conventions. Obtain explicit owner approval, then use the existing reviewed GitHub Pages process. The portable package contains no private employer documents, planning resume, research archive, secrets, environment files or dependency directory.',y=y,size=16)
     def save(self):
         self.c.save();return {'pages':self.page_count,'tiles':self.tiles,'titles':self.titles}
+
+def animations():
+    target=OUT/'recordings';target.mkdir(exist_ok=True)
+    for prefix,name in [('layer','Lakehouse_Layer_Interaction.gif'),('theme','Theme_Switching.gif')]:
+        frames=[]
+        for path in sorted((ROOT/'.review/animation-frames').glob(prefix+'-*.png')):
+            image=Image.open(path).convert('RGB');image.thumbnail((960,850))
+            frames.append(image.convert('P',palette=Image.Palette.ADAPTIVE,colors=128))
+        assert len(frames)==16
+        frames[0].save(target/name,save_all=True,append_images=frames[1:],duration=200,loop=0,disposal=2,optimize=False)
 
 def visual_files():
     VISUAL.mkdir(exist_ok=True)
@@ -161,7 +172,7 @@ def visual_files():
     result.save(VISUAL/'12-visual-comparison.png')
 
 def pdfs(data):
-    full=ReviewPDF(OUT/'Pranathi_Portfolio_Complete_Review.pdf');full.cover(data,True);full.comparison()
+    full=ReviewPDF(OUT/'Pranathi_Portfolio_Final_Review.pdf');full.cover(data,True);full.comparison()
     full.single(SHOTS/'home-desktop-light-hero.png','Desktop hero / personal and professional')
     full.tiles_for(SHOTS/'home-desktop-light-full.png','Complete desktop homepage')
     full.comparison('mobile');full.mobile_full(SHOTS/'home-mobile-light-full.png','Complete mobile homepage')
@@ -182,6 +193,22 @@ def pdfs(data):
     for idx,(label,color) in enumerate([('Ivory','#F8F7F4'),('Plum','#211D35'),('Lavender','#6F559F'),('Soft violet','#DCD5EF'),('Muted','#625C70')]):
         x=50+idx*210;full.c.setFillColor(HexColor(color));full.c.rect(x,200,180,70,fill=1,stroke=0)
         full.c.setFillColor(HexColor(INK));full.c.setFont('Manrope600',12);full.c.drawString(x,175,label+' / '+color)
+    for key in ['bronze','silver','gold']:
+        full.page('Lakehouse / '+key.title()+' selected','Actual SVG selection / illustrative examples')
+        for index,appearance in enumerate(['light','dark']):
+            image=Image.open(SHOTS/f'lakehouse-{key}-desktop-{appearance}.png')
+            scale=min(500/image.width,690/image.height);w,h=image.width*scale,image.height*scale
+            x=50+index*550
+            full.c.setFont('Manrope600',12);full.c.setFillColor(HexColor(ACCENT));full.c.drawString(x,776,appearance.title())
+            full.image(image,x+(500-w)/2,752-h,w,h)
+    for node in ['batch','stream','dlt','delta']:
+        full.single(SHOTS/f'architecture-{node}-desktop-light.png','Architecture selection / '+node)
+    full.single(SHOTS/'lakehouse-silver-mobile-dark.png','Mobile lakehouse / touch-selected Silver')
+    full.single(SHOTS/'architecture-dlt-mobile-dark.png','Mobile architecture / declarative pipeline selection')
+    full.page('Human content. Shared state. Consistent themes.','Final refinement findings')
+    y=full.paragraph('The design foundation is unchanged. Public copy now explains the work directly, while detailed review records remain private. Missing project capabilities are gathered under Next steps rather than repeated across the visual hierarchy.',size=20)
+    y=full.paragraph('Every lakehouse layer responds to pointer, touch and keyboard input. Layer state drives the title, description, technology labels, explicitly illustrative data, pagination and text controls. Architecture nodes and implementation tabs share the same state.',y=y,size=20)
+    full.paragraph('A navigation Sun/Moon control follows system appearance on first visit, persists manual choices and applies them before rendering. SVG labels, fills, strokes and selected states use the same theme tokens. Real screenshots and issuer artwork keep their original colors.',y=y,size=20)
     full.findings(data);full_meta=full.save()
     concise=ReviewPDF(VISUAL/'Pranathi_Portfolio_Visual_Review.pdf');concise.cover(data,False);concise.comparison()
     concise.single(SHOTS/'home-desktop-light-hero.png','Refined desktop hero')
@@ -195,7 +222,10 @@ def pdfs(data):
     concise.tiles_for(SHOTS/'fire-case-study-desktop-light-full.png','Fire case study / selected first views',limit=2)
     concise.single(ROOT/'public/fire-notebook-output.webp','Genuine historical notebook output')
     concise.findings(data);concise_meta=concise.save()
-    shutil.copyfile(OUT/'Pranathi_Portfolio_Complete_Review.pdf',ROOT/'Pranathi_Portfolio_Complete_Review.pdf')
+    shutil.copyfile(OUT/'Pranathi_Portfolio_Final_Review.pdf',ROOT/'Pranathi_Portfolio_Final_Review.pdf')
+    shutil.copyfile(OUT/'Pranathi_Portfolio_Final_Review.pdf',ROOT/'Pranathi_Portfolio_Complete_Review.pdf')
+    old=OUT/'Pranathi_Portfolio_Complete_Review.pdf'
+    if old.exists():old.unlink()
     shutil.copyfile(VISUAL/'Pranathi_Portfolio_Visual_Review.pdf',ROOT/'Pranathi_Portfolio_Visual_Review.pdf')
     (OUT/'PDF_Screenshot_Map.json').write_text(json.dumps(full_meta,indent=2))
     (TEMP/'concise-map.json').write_text(json.dumps(concise_meta,indent=2))
@@ -209,9 +239,9 @@ def embedded_html(data):
         file=SHOTS/item['file'];im=Image.open(file);w,h=im.size
         cards.append(f'''<details class="capture" id="capture-{i}" data-device="{item['device']}" data-appearance="{item['appearance']}"><summary>{escape(item['page'].replace('-',' ').title())} / {item['device']} / {item['appearance']} / {item['kind']}</summary><p>{escape(item['file'])} · {w} × {h} pixels</p><button type="button" class="zoom">Open at original resolution</button><img loading="lazy" width="{w}" height="{h}" src="{embedded(file)}" alt="{escape(item['page'])} {item['device']} {item['appearance']} {item['kind']} capture"></details>''')
     sections=[]
-    for name,title in [('Design_System.md','Design system and rationale'),('Content_Verification_Report.md','Professional content verification'),('QA_Summary.md','Measured QA and remaining limits'),('Fire_Incident_Technical_Improvement_Backlog.md','Fire Incident technical backlog'),('Pranathi_Portfolio_Technical_Report.md','Complete technical report')]:
+    for name,title in [('Updated_Content_Audit.md','Updated public content audit'),('Interaction_Testing_Results.md','Interaction testing'),('Light_Dark_Theme_Comparison.md','Light and dark appearance'),('Design_System.md','Design system and rationale'),('Content_Verification_Report.md','Professional content verification'),('QA_Summary.md','Measured QA and remaining limits'),('Fire_Incident_Technical_Improvement_Backlog.md','Fire Incident technical backlog'),('Pranathi_Portfolio_Technical_Report.md','Complete technical report')]:
         sections.append(f'<section id="{name.split(".")[0]}"><h2>{title}</h2><pre class="report">{escape((OUT/name).read_text(encoding="utf-8"))}</pre></section>')
-    toc='<a href="#comparison">Before and after</a><a href="#screenshots">All screenshots</a>'+''.join(f'<a href="#{name}">{label}</a>' for name,label in [('Design_System','Design rationale'),('Content_Verification_Report','Content verification'),('QA_Summary','QA results'),('Fire_Incident_Technical_Improvement_Backlog','Engineering backlog'),('Pranathi_Portfolio_Technical_Report','Technical report')])
+    toc='<a href="#comparison">Before and after</a><a href="#screenshots">All screenshots</a>'+''.join(f'<a href="#{name}">{label}</a>' for name,label in [('Updated_Content_Audit','Content audit'),('Interaction_Testing_Results','Interaction tests'),('Light_Dark_Theme_Comparison','Themes'),('Design_System','Design rationale'),('Content_Verification_Report','Content verification'),('QA_Summary','QA results'),('Fire_Incident_Technical_Improvement_Backlog','Engineering backlog'),('Pranathi_Portfolio_Technical_Report','Technical report')])
     comparison=[]
     for device in ['desktop','mobile']:
         comparison.append(f'<h3>{device.title()} hero</h3><div class="pair">'+''.join(f'<figure><figcaption>{label}</figcaption><img width="{Image.open(SHOTS/file).width}" height="{Image.open(SHOTS/file).height}" src="{embedded(SHOTS/file)}" alt="{device} {label} hero comparison"></figure>' for label,file in [('Original',f'original-{device}-hero.png'),('Refined',f'home-{device}-light-hero.png')])+'</div>')
@@ -223,6 +253,13 @@ document.querySelectorAll('.zoom').forEach(button=>button.addEventListener('clic
 document.getElementById('close').addEventListener('click',()=>viewer.close());viewer.addEventListener('close',()=>{document.getElementById('zoom-content').replaceChildren();trigger?.focus();});
 function filter(){const device=document.getElementById('device').value,appearance=document.getElementById('appearance').value;document.querySelectorAll('.capture').forEach(el=>el.hidden=(device!=='all'&&el.dataset.device!==device)||(appearance!=='all'&&el.dataset.appearance!==appearance));}document.getElementById('device').addEventListener('change',filter);document.getElementById('appearance').addEventListener('change',filter);
 </script></body></html>'''
+    recordings='<section id="recordings"><h2>Working interactions / sampled browser recordings</h2><p>Captured from real controls in Chrome. These GIFs demonstrate behavior, not timing benchmarks.</p>'
+    for name,label in [('Lakehouse_Layer_Interaction.gif','Lakehouse layer interaction'),('Theme_Switching.gif','Light and dark appearance switching')]:
+        uri='data:image/gif;base64,'+base64.b64encode((OUT/'recordings'/name).read_bytes()).decode()
+        recordings+=f'<details><summary>{label}</summary><img class="recording" src="{uri}" alt="{label}, sampled browser frames"></details>'
+    recordings+='</section>'
+    html=html.replace('<section id="screenshots">',recordings+'<section id="screenshots">')
+    html=html.replace('All 110 original-resolution screenshots',f'All {len(manifest)} original-resolution screenshots')
     assert '127.0.0.1' not in html and 'localhost' not in html
     path=OUT/'Pranathi_Portfolio_Offline_Review.html';path.write_text(html,encoding='utf-8');shutil.copyfile(path,ROOT/path.name)
 
@@ -240,6 +277,6 @@ def inventory_and_zip():
     return entries
 
 if __name__=='__main__':
-    fonts();data=write_documents();website_markdown();visual_files();full,concise=pdfs(data);embedded_html(data);entries=inventory_and_zip()
-    result={'complete_pdf_pages':full['pages'],'concise_pdf_pages':concise['pages'],'screenshot_count':len(list(SHOTS.glob('*.png'))),'package_files':len(entries)+2,'artifacts':{name:(ROOT/name).stat().st_size for name in ['Pranathi_Portfolio_Offline_Review.zip','Pranathi_Portfolio_Visual_Review.zip','Pranathi_Portfolio_Complete_Review.pdf','Pranathi_Portfolio_Visual_Review.pdf','Pranathi_Portfolio_Offline_Review.html','Pranathi_Portfolio_Technical_Report.md']}}
+    fonts();data=write_documents();website_markdown();animations();data=update_final_documents(ROOT,OUT,data);visual_files();full,concise=pdfs(data);embedded_html(data);entries=inventory_and_zip()
+    result={'complete_pdf_pages':full['pages'],'concise_pdf_pages':concise['pages'],'screenshot_count':len(list(SHOTS.glob('*.png'))),'package_files':len(entries)+2,'artifacts':{name:(ROOT/name).stat().st_size for name in ['Pranathi_Portfolio_Offline_Review.zip','Pranathi_Portfolio_Visual_Review.zip','Pranathi_Portfolio_Final_Review.pdf','Pranathi_Portfolio_Visual_Review.pdf','Pranathi_Portfolio_Offline_Review.html','Pranathi_Portfolio_Technical_Report.md']}}
     (ROOT/'.review/package-summary.json').write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))

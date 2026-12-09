@@ -15,46 +15,117 @@ nav?.addEventListener('click', event => { if (event.target.closest('a')) closeMe
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && nav?.classList.contains('open')) { closeMenu(); menuToggle?.focus(); }
 });
-const themeButton = document.querySelector('.theme-toggle');
+const themeButtons = [...document.querySelectorAll('[data-theme-toggle]')];
+let manualAppearance = false;
+let appearanceUpdate = 0;
+try { manualAppearance = ['light', 'dark'].includes(localStorage.getItem('portfolio-theme')); } catch { /* Optional storage. */ }
 function setTheme(dark) {
+  const update = ++appearanceUpdate;
+  document.documentElement.classList.add('theme-changing');
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
   document.body.classList.toggle('dark-mode', dark);
-  if (themeButton) {
-    themeButton.setAttribute('aria-pressed', String(dark));
-    themeButton.textContent = dark ? 'Light appearance' : 'Dark appearance';
-  }
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = dark ? '#211D2D' : '#F8F7F4';
+  themeButtons.forEach(button => {
+    button.setAttribute('aria-pressed', String(dark));
+    if (button.classList.contains('appearance-toggle')) {
+      const label = dark ? 'Switch to light appearance' : 'Switch to dark appearance';
+      button.setAttribute('aria-label', label); button.title = label;
+      button.querySelector('[data-theme-icon]').textContent = dark ? '☀' : '☾';
+    } else button.textContent = dark ? 'Light appearance' : 'Dark appearance';
+  });
+  // Apply all surfaces and foregrounds together; retain normal control transitions.
+  void document.documentElement.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    if (update === appearanceUpdate) document.documentElement.classList.remove('theme-changing');
+  }));
 }
-try { setTheme(localStorage.getItem('portfolio-theme') === 'dark'); } catch { setTheme(false); }
-themeButton?.addEventListener('click', () => {
-  const dark = !document.body.classList.contains('dark-mode');
-  setTheme(dark);
-  try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch { /* Storage is optional. */ }
+setTheme(document.documentElement.dataset.theme === 'dark');
+themeButtons.forEach(button => button.addEventListener('click', () => {
+  const dark = document.documentElement.dataset.theme !== 'dark';
+  manualAppearance = true; setTheme(dark);
+  try { localStorage.setItem('portfolio-theme', dark ? 'dark' : 'light'); } catch { /* Optional storage. */ }
+}));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+  if (!manualAppearance) setTheme(event.matches);
 });
+
 const layers = {
-  bronze: ['Start with the source.', 'Bronze preserves ingested data as the foundation for downstream transformations.'],
-  silver: ['Give the data structure.', 'Silver selects and refines fields so downstream queries have a consistent shape.'],
-  gold: ['Make the data useful.', 'Gold groups the refined data into analytical tables for questions such as call counts and average delay.']
+  bronze: {title:'Start with the source.', description:'Ingest raw files into Delta tables while keeping the original fields available for later transformations.', technologies:'Auto Loader · PySpark · Delta Lake', columns:['CallDate','City','Delay'], row:['"01/01/2026"','"Sample"','"5.2"']},
+  silver: {title:'Give the data structure.', description:'Validate the schema, convert data types and cleanse fields with PySpark and Spark SQL before downstream analysis.', technologies:'PySpark · Spark SQL · Delta Lake', columns:['CallDate','City','Delay'], row:['2026-01-01','Sample','5.2']},
+  gold: {title:'Make the data useful.', description:'Group refined records into analytical models and business-ready datasets for SQL queries and BI reporting.', technologies:'Spark SQL · SQL · BI reporting', columns:['City','Calls','AvgDelay'], row:['Sample','1','5.2']}
 };
-document.querySelectorAll('[data-layer]').forEach((button, index) => {
-  button.addEventListener('click', () => {
-    document.querySelectorAll('[data-layer]').forEach(other => other.setAttribute('aria-pressed', String(other === button)));
-    const description = document.querySelector('#layer-description');
-    const [title, body] = layers[button.dataset.layer];
-    if (description) {
-      const strong = document.createElement('strong'); strong.textContent = title;
-      description.replaceChildren(strong, document.createTextNode(' ' + body));
+const svgLayerButtons = [...document.querySelectorAll('[data-layer-target]')];
+const layerControls = [...document.querySelectorAll('.layer-picker [data-layer]')];
+function selectLayer(key) {
+  const data = layers[key];
+  if (!data) return;
+  layerControls.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layer === key)));
+  svgLayerButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layerTarget === key)));
+  const svg = document.querySelector('.lakehouse-svg'); if (svg) svg.dataset.layer = key;
+  const description = document.getElementById('layer-description');
+  if (description) {
+    const strong = document.createElement('strong'); strong.textContent = data.title;
+    description.replaceChildren(strong, document.createTextNode(' ' + data.description));
+    document.getElementById('layer-technologies').textContent = data.technologies;
+    const table = document.getElementById('layer-example-table');
+    table.setAttribute('aria-label', 'Illustrative ' + key + ' data');
+    const header = document.createElement('tr'), row = document.createElement('tr');
+    data.columns.forEach(value => { const cell = document.createElement('th'); cell.scope = 'col'; cell.textContent = value; header.append(cell); });
+    data.row.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
+    table.tHead.replaceChildren(header); table.tBodies[0].replaceChildren(row);
+  }
+  const count = document.querySelector('.figure-header .mono');
+  if (count) count.textContent = `0${['bronze','silver','gold'].indexOf(key)+1} / 03`;
+}
+layerControls.forEach(button => button.addEventListener('click', () => selectLayer(button.dataset.layer)));
+svgLayerButtons.forEach(button => {
+  button.setAttribute('role', 'button'); button.setAttribute('tabindex', '0');
+  if (button.dataset.layerPart) button.setAttribute('aria-label', [...button.querySelectorAll('text')].map(text=>text.textContent).join(' ') + ': explore ' + button.dataset.layerTarget);
+  button.addEventListener('click', () => selectLayer(button.dataset.layerTarget));
+  button.addEventListener('keydown', event => {
+    if (['Enter',' '].includes(event.key)) { event.preventDefault(); selectLayer(button.dataset.layerTarget); }
+    const order = ['bronze','silver','gold']; let offset = 0;
+    if (['ArrowRight','ArrowDown'].includes(event.key)) offset = 1;
+    if (['ArrowLeft','ArrowUp'].includes(event.key)) offset = -1;
+    if (offset) {
+      event.preventDefault(); const next = order[(order.indexOf(button.dataset.layerTarget)+offset+3)%3];
+      selectLayer(next); document.querySelector(`[data-layer-svg="${next}"]`).focus();
     }
-    const count = document.querySelector('.figure-header .mono');
-    if (count) count.textContent = `0${index + 1} / 03`;
   });
 });
+if (layerControls.length) selectLayer('bronze');
+
+const architecture = {
+  source: {path:'batch',title:'Source files',description:'Fire-call and incident CSV files are staged in separate DBFS landing directories. Each dataset follows its own schema.',file:'delta_tables.sql'},
+  batch: {path:'batch',title:'Batch SQL',description:'CSV views, date parsing and type conversions lead into Delta table creation.',file:'delta_tables.sql'},
+  stream: {path:'stream',title:'Auto Loader',description:'PySpark reads incoming CSV files with explicit schemas and a schema location. Separate write checkpoints track query progress.',file:'streaming_pipeline.py'},
+  dlt: {path:'dlt',title:'Declarative pipelines',description:'SQL definitions connect Bronze ingestion, Silver column selection and Gold analytical aggregates.',file:'dlt_pipeline.sql'},
+  delta: {path:'batch',title:'Delta tables',description:'USING DELTA materializes transformed data in storage, ready for SQL queries by call type, city and date.',file:'delta_tables.sql'},
+  'stream-delta': {path:'stream',title:'Streaming Delta tables',description:'Incremental writes append incoming data to named Delta tables. Each streaming query has its own checkpoint directory.',file:'streaming_pipeline.py'},
+  medallion: {path:'dlt',title:'Bronze / Silver / Gold',description:'The declarative design moves from raw CSV ingestion to selected fields and grouped call-count, delay and injury tables.',file:'dlt_pipeline.sql'},
+  analytics: {path:'batch',title:'SQL analytics',description:'Queries group calls by type and city, calculate average delay and examine monthly and neighborhood patterns.',file:'delta_tables.sql'}
+};
+const architectureNodes = [...document.querySelectorAll('.architecture-figure [data-arch-node]')];
+function renderArchitecture(key) {
+  const data = architecture[key]; if (!data || !architectureNodes.length) return;
+  architectureNodes.forEach(node => node.setAttribute('aria-pressed', String(node.dataset.archNode === key)));
+  document.querySelector('.architecture-figure .fire-svg').dataset.activePath = data.path;
+  document.getElementById('architecture-title').textContent = data.title;
+  document.getElementById('architecture-description').textContent = data.description;
+  const link = document.getElementById('architecture-source');
+  link.href = 'https://github.com/PranatiKotra/databricks-fire-incidents-pipeline/blob/main/src/' + data.file;
+  link.textContent = 'Explore ' + data.file + ' ↗';
+}
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
-function selectTab(tab) {
+function selectTab(tab, nodeKey = tab.id.replace("tab-", "")) {
   tabs.forEach(other => {
     const selected = other === tab;
     other.setAttribute('aria-selected', String(selected)); other.tabIndex = selected ? 0 : -1;
     const panel = document.getElementById(other.getAttribute('aria-controls'));
     if (panel) panel.hidden = !selected;
   });
+  renderArchitecture(nodeKey);
 }
 tabs.forEach((tab, index) => {
   tab.addEventListener('click', () => selectTab(tab));
@@ -68,6 +139,13 @@ tabs.forEach((tab, index) => {
   });
 });
 if (tabs.length) selectTab(tabs[0]);
+architectureNodes.forEach(node => {
+  node.setAttribute('role','button'); node.setAttribute('tabindex','0');
+  node.setAttribute('aria-label',[...node.querySelectorAll('text')].map(text=>text.textContent).join(' '));
+  const activate = () => selectTab(document.getElementById('tab-'+architecture[node.dataset.archNode].path), node.dataset.archNode);
+  node.addEventListener('click',activate);
+  node.addEventListener('keydown',event=>{ if(['Enter',' '].includes(event.key)){event.preventDefault();activate();} });
+});
 const contactForm = document.getElementById('contactForm');
 contactForm?.addEventListener('submit', event => {
   event.preventDefault(); if (!contactForm.reportValidity()) return;

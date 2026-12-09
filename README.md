@@ -16,6 +16,8 @@ Open http://127.0.0.1:4173/. The private local review gallery is at http://127.0
 - `content/projects.json`: project status, technology lists, source links and case-study sections.
 - `scripts/build.py`: shared HTML shell, homepage, resume, notes and case-study renderer.
 - `style.css`: design tokens and responsive layouts.
+- `interactions.css`: shared light/dark tokens, SVG states and focus treatments.
+- `theme-init.js`: system or saved appearance applied before rendering.
 - `script.js`: progressive enhancement for navigation, appearance, layer controls, case-study tabs and email drafts.
 - `public/`: genuine photographs, resume PDFs, local fonts and technical illustrations.
 
@@ -46,7 +48,7 @@ Original home-section anchors (`#hero`, `#about`, `#skills`, `#experience`, `#pr
 
 ## Review tooling
 
-Review evidence lives in ignored `.review/`; it must not be pushed. See [the final refinement report](docs/premium-refinement-review.md) for current validation, content evidence, asset decisions and publication instructions. The earlier redesign report is retained as historical context.
+Detailed content-verification and historical review records live privately in ignored `.review/internal/`. Portable review documents and archives are also ignored and excluded from the production build. Public project pages use a natural technical walkthrough, with limitations collected under next steps.
 
 The optional browser scripts use review-only tools installed with:
 
@@ -68,15 +70,19 @@ The contact form opens the visitor's mail application. It does not send or store
 
 ## Portable review packages
 
-`portfolio_visual_review/` contains the twelve named PNGs and the concise visual PDF. `Pranathi_Portfolio_Offline_Review/` contains the complete embedded-image PDF, standalone HTML, 110 original PNGs, final content, resume, source-verification documents and lab reports. Both folders, standalone review files and ZIP archives are ignored and excluded from the production build.
+`portfolio_visual_review/` contains the twelve named PNGs and the concise visual PDF. `Pranathi_Portfolio_Offline_Review/` contains `Pranathi_Portfolio_Final_Review.pdf`, standalone HTML, 142 original PNGs, two browser-captured interaction GIFs, final content, resume, content review documents and lab reports. Both folders, standalone review files and ZIP archives are ignored and excluded from the production build.
 
 Review-only generation uses Pillow, fontTools, ReportLab, pypdf and PyMuPDF in addition to the browser tools above. After the final build, QA and mobile/desktop Lighthouse runs:
 
 ```powershell
 node scripts/capture_offline.mjs
+node scripts/capture_final_interactions.mjs
+node scripts/final_interaction_qa.mjs
+node scripts/svg_contrast_qa.mjs
 python scripts/package_review.py
 python scripts/verify_review.py
 node scripts/verify_offline.mjs
+python scripts/seal_final_review.py
 ```
 
 The HTML uses embedded data images and inline styles/scripts and has been tested from a file URL with networking disabled. The complete PDF segments long pages at readable scale instead of shrinking the entire page into a thumbnail. These packages are for review and are not deployment artifacts.

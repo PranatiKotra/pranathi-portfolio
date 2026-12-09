@@ -246,7 +246,7 @@ These references establish provenance and can be consulted online; the review ev
     shutil.copyfile(ROOT/'public/fonts/OFL.txt',OUT/'Manrope_Font_License.txt')
     (OUT/'README.md').write_text('''# Portable portfolio review
 
-Start with Pranathi_Portfolio_Complete_Review.pdf or double-click Pranathi_Portfolio_Offline_Review.html. Both embed the visual evidence and need no running server. The HTML contains all 110 original-resolution screenshots; expand any image to review it at full size. screenshots/ contains the original PNG files separately. The PDF splits long pages across readable continuation pages, with overlaps and explicit source-row ranges to avoid omitted content.
+Start with Pranathi_Portfolio_Final_Review.pdf or double-click Pranathi_Portfolio_Offline_Review.html. Both embed the visual evidence and need no running server. The HTML contains all original-resolution screenshots; expand any image to review it at full size. screenshots/ contains the original PNG files separately. The PDF splits long pages across readable continuation pages, with overlaps and explicit source-row ranges to avoid omitted content.
 
 The Markdown technical report, design system, asset inventory, claim verification, QA summary, resume and Fire Incident backlog provide the findings directly. Lighthouse raw reports preserve the measured local target in their diagnostic metadata; review does not depend on those addresses. No deployment has occurred. Personal verification URLs remain pending, and planned work is labelled accordingly.
 

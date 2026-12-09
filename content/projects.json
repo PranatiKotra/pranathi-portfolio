@@ -1,60 +1,184 @@
 [
   {
-    "slug":"fire-incidents",
-    "number":"01",
-    "title":"Fire incident monitoring & analytics",
-    "short":"From incoming files to queryable Delta tables.",
-    "category":"Databricks learning project",
-    "status":"Source available",
-    "stack":["Databricks","PySpark","Auto Loader","Delta Lake","Spark SQL","DLT"],
-    "repo":"https://github.com/PranatiKotra/databricks-fire-incidents-pipeline",
-    "intro":"A learning project exploring three ways to process San Francisco fire-call and incident data: batch SQL, checkpointed file ingestion and declarative lakehouse layers.",
-    "scope":"Batch and streaming source code is available, with saved notebook outputs for selected operations. Bronze–Silver–Gold DLT definitions are present; a successful DLT deployment is not demonstrated. This is learning-project work, separate from client production delivery.",
-    "sections":[
-      {"id":"problem","title":"The problem & the data","body":["Fire-call logs and incident reports arrive as CSV files with different schemas. The engineering task is to give these files consistent types and a queryable storage layer, then answer questions about call categories, delay and injury totals.","The source references San Francisco fire-call and fire-incident CSVs staged in DBFS landing directories. Raw CSV files and a complete acquisition script are not included in the repository; reproducing the work requires supplying compatible data."]},
-      {"id":"ingestion","title":"Ingestion & schema management","body":["The streaming implementation uses spark.readStream with cloudFiles and cloudFiles.format set to csv. Separate explicit StructType schemas define fire calls and fire incidents. Each read configures cloudFiles.schemaLocation; writes use separate checkpointLocation directories and mergeSchema before writing named Delta tables.","Checkpoint configuration is visible in the source. Recovery after failure was not tested in this review. The Python CSV reads do not explicitly set header=true, unlike the batch and DLT paths; header parsing and schema alignment need validation before relying on aggregate counts."]},
-      {"id":"transformation","title":"Transformations & analytical queries","body":["The batch SQL path creates CSV temporary views, casts numerical and Boolean fields, parses CallDate and WatchDate using MM/dd/yyyy, and normalizes selected incident-column names before materializing Delta tables.","Analytical queries group calls by type, calculate average delay, count calls by month and neighborhood, and filter incident and priority attributes. The streaming notebook queries the accumulating Delta tables; these are SQL queries over stored data, not evidence of an event-time streaming aggregation with watermarks."]},
-      {"id":"storage","title":"Storage, modelling & orchestration","body":["Batch tables use USING DELTA with explicit DBFS storage locations under hive_metastore. Streaming writes target fire_calls_str_delta and fire_incidents_str_delta. These batch and streaming examples are separate implementations rather than a single demonstrated production workflow.","The DLT SQL file defines a Bronze CSV ingestion layer, a Silver column-selection layer and Gold aggregations. Outputs include counts by call type, average delay by type and city, and positive injury totals by city and ZIP code. This is a layered analytical model, not a demonstrated dimensional warehouse.","Declarative table dependencies describe the DLT flow, but no job scheduler configuration, deployed pipeline settings or production orchestration evidence is supplied."]},
-      {"id":"quality","title":"Data quality & testing","body":["Explicit schemas, type conversions, DESCRIBE statements, row-count queries and sample queries support inspection. They do not establish a comprehensive data-quality test suite. There are no DLT EXPECT constraints, quarantine tables or automated regression tests in the reviewed source.","Saved HTML notebook exports contain results for some batch and streaming operations. The DLT export indicates syntax validation rather than a verified pipeline run. No notebook was re-executed during this website redesign."]},
-      {"id":"decisions","title":"Engineering decisions & trade-offs","body":["File-based ingestion makes incremental processing approachable without introducing an event broker. Explicit schemas make field expectations readable, while checkpoint directories preserve stream progress between runs when the environment is configured correctly.","The SQL-first batch path makes transformations easy to inspect. DLT expresses dependencies more compactly, but its benefits need to be assessed in an actual configured pipeline. The examples still depend on environment-specific DBFS paths and notebook setup."]},
-      {"id":"limitations","title":"Deployment, performance & remaining work","body":["To reproduce the examples, provision a compatible Databricks environment, stage the CSV inputs, review DBFS paths and permissions, and run the batch or streaming notebook. The DLT definitions require a separate pipeline configuration. Runtime compatibility and schema matching must be checked first.","No measured throughput, latency, cost or recovery benchmark is available. The project does not demonstrate CDC, MERGE-based upserts, OPTIMIZE, Z-ORDER, production alerting or a deployed dashboard.","Next engineering steps are to validate header and schema behavior, add repeatable quality assertions, externalize environment paths, test restart and duplicate-handling behavior, and execute the DLT pipeline with recorded validation results."]}
+    "slug": "fire-incidents",
+    "number": "01",
+    "title": "Fire incident monitoring & analytics",
+    "short": "From incoming files to queryable Delta tables.",
+    "category": "Databricks project",
+    "status": "Batch & streaming",
+    "stack": [
+      "Databricks",
+      "PySpark",
+      "Auto Loader",
+      "Delta Lake",
+      "Spark SQL",
+      "DLT"
+    ],
+    "repo": "https://github.com/PranatiKotra/databricks-fire-incidents-pipeline",
+    "intro": "In this project, I explore three ways to process San Francisco fire-call and incident data: batch SQL, incremental file ingestion and declarative lakehouse layers.",
+    "scope": "The walkthrough follows the batch and streaming code, then looks at a Bronze–Silver–Gold design using Delta Live Tables.",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "The problem & the data",
+        "body": [
+          "Fire-call logs and incident reports arrive as CSV files with different schemas. I wanted to understand how these files become consistent, queryable tables for questions about call types, delays and injuries.",
+          "The examples use San Francisco fire-call and incident CSVs staged in DBFS landing directories. Each dataset follows its own schema and processing path."
+        ]
+      },
+      {
+        "id": "ingestion",
+        "title": "Incremental ingestion",
+        "body": [
+          "The streaming example uses PySpark Auto Loader with cloudFiles.format set to csv. Separate StructType schemas describe the fire-call and incident records.",
+          "Each read has a schema location, and each streaming write has its own checkpoint directory. The writes target named Delta tables with mergeSchema enabled. These settings address schema handling and query progress as separate concerns."
+        ]
+      },
+      {
+        "id": "transformation",
+        "title": "Transformations & analytical queries",
+        "body": [
+          "The batch SQL creates temporary CSV views, casts numerical and Boolean fields, and parses CallDate and WatchDate with the MM/dd/yyyy format. Selected incident columns are renamed before the data is written to Delta tables.",
+          "SQL queries then group calls by type, calculate average delay, count calls by month and neighborhood, and examine incident and priority attributes. The streaming notebook queries its accumulating Delta tables; event-time aggregations and watermarks would be a separate extension."
+        ]
+      },
+      {
+        "id": "storage",
+        "title": "Delta storage & lakehouse layers",
+        "body": [
+          "The batch example uses USING DELTA with explicit DBFS storage locations under hive_metastore. Streaming writes use fire_calls_str_delta and fire_incidents_str_delta.",
+          "The declarative SQL defines Bronze CSV ingestion, Silver column selection and Gold aggregates. These include call counts, average delay by call type and city, and positive injury totals by city and ZIP code.",
+          "The three examples offer different approaches to the same datasets: explicit SQL transformations, incremental file processing and a dependency-driven lakehouse design."
+        ]
+      },
+      {
+        "id": "quality",
+        "title": "Checking the data",
+        "body": [
+          "The notebooks use DESCRIBE statements, row counts and sample queries to inspect schemas and results. Type conversions make the intended analytical structure easier to read.",
+          "The saved notebook output below the walkthrough shows one historical query: average delay grouped by call type. It is an analytical result, rather than a processing-speed measurement."
+        ]
+      },
+      {
+        "id": "decisions",
+        "title": "Decisions & trade-offs",
+        "body": [
+          "File-based ingestion keeps the focus on incremental processing without introducing an event broker. Explicit schemas make field expectations clear, while separate checkpoint directories track each streaming query.",
+          "Batch SQL makes each transformation easy to inspect. Declarative tables make dependencies easier to follow. Both depend on clear input schemas and a well-defined environment."
+        ]
+      },
+      {
+        "id": "limitations",
+        "title": "Next steps",
+        "body": [
+          "Make the examples reproducible with documented input files, runtime requirements and configurable paths. The repository currently expects externally staged CSVs and environment-specific DBFS locations.",
+          "Validate CSV header handling and schema alignment: the Python reads do not explicitly set header=true. Add automated quality checks, duplicate-handling tests and stop/restart tests for the streaming checkpoints.",
+          "Run the declarative design in a configured pipeline and validate its outputs. The saved DLT export covers syntax validation; a successful pipeline run is still a next step. Scheduling, quality expectations and operational monitoring also remain to be added.",
+          "Measure processing time, throughput and recovery behavior with a repeatable workload before drawing performance conclusions. CDC, MERGE-based updates and storage tuning are possible later extensions, rather than features of the current examples."
+        ]
+      }
     ]
   },
   {
-    "slug":"retailiq",
-    "number":"02",
-    "title":"RetailIQ",
-    "short":"An Azure retail analytics platform, in planning.",
-    "category":"Azure lakehouse platform",
-    "status":"Planned · README only",
-    "stack":["Azure Databricks","ADLS Gen2","PySpark","Delta Lake","Azure Data Factory","Power BI"],
-    "repo":"https://github.com/PranatiKotra/RetailIQ-Azure-Databricks-Retail-Analytics-Platform",
-    "intro":"A planned retail analytics platform using Azure Databricks and medallion architecture. The public repository currently contains a README and a .gitignore, with no implementation to evaluate.",
-    "scope":"Planning stage. The README names the intended stack; ingestion jobs, transformation code, datasets, reports and deployment artifacts are not present in the reviewed repository. The architecture below is a proposal, not a running system.",
-    "sections":[
-      {"id":"problem","title":"Problem & proposed data sources","body":["The intended direction is to turn retail data into useful analytical tables and reporting. A concrete business question, source-system contract and dataset selection still need to be defined. No dataset is included in the public repository."]},
-      {"id":"architecture","title":"Proposed system architecture","body":["The README names ADLS Gen2, Azure Databricks, PySpark, Delta Lake, Azure Data Factory and Power BI. A possible design is staged data in ADLS, Databricks transformations across Bronze, Silver and Gold, and reporting over curated tables. This sequence is an architectural proposal."]},
-      {"id":"implementation","title":"Ingestion, transformation & storage","body":["Not implemented in the reviewed public repository. A future implementation needs explicit source schemas, ingestion frequency, incremental-load rules, storage conventions and transformation tests. Dimensional modelling should follow the chosen retail questions rather than precede them."]},
-      {"id":"quality","title":"Orchestration, data quality & testing","body":["Azure Data Factory is named as an intended technology, but no pipeline definition is available. Quality rules, test fixtures, retry behavior and orchestration dependencies remain to be designed and implemented."]},
-      {"id":"limitations","title":"Deployment, measurements & next steps","body":["No deployed environment, dashboard, performance benchmark or completed implementation can be verified. The next reviewable milestone is a small reproducible source-to-Delta slice, with documented inputs and validation queries, before adding orchestration and reporting."]}
+    "slug": "retailiq",
+    "number": "02",
+    "title": "RetailIQ",
+    "short": "An Azure retail analytics platform, in planning.",
+    "category": "Azure lakehouse platform",
+    "status": "Planned",
+    "stack": [
+      "Azure Databricks",
+      "ADLS Gen2",
+      "PySpark",
+      "Delta Lake",
+      "Azure Data Factory",
+      "Power BI"
+    ],
+    "repo": "https://github.com/PranatiKotra/RetailIQ-Azure-Databricks-Retail-Analytics-Platform",
+    "intro": "I’m planning a retail analytics platform around Azure Databricks, Delta Lake and medallion architecture.",
+    "scope": "The next milestone is a small source-to-Delta pipeline. For now, the repository outlines the intended Azure stack.",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "The retail question",
+        "body": [
+          "I’ll start by choosing a retail dataset and a focused business question, then define the source schema, refresh frequency and reporting needs."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "Planned architecture",
+        "body": [
+          "The proposed stack brings together ADLS Gen2, Azure Databricks, PySpark, Delta Lake, Azure Data Factory and Power BI. The design stages source data in ADLS, refines it through Bronze, Silver and Gold, and serves curated tables for reporting."
+        ]
+      },
+      {
+        "id": "implementation",
+        "title": "First implementation milestone",
+        "body": [
+          "Build one reproducible ingestion and transformation path, with clear input schemas, storage conventions and validation queries. The model will follow the chosen analytical question."
+        ]
+      },
+      {
+        "id": "quality",
+        "title": "Quality & orchestration",
+        "body": [
+          "After the first pipeline works, I plan to add data-quality rules, retry behavior and orchestration dependencies. Azure Data Factory is part of that planned stack."
+        ]
+      },
+      {
+        "id": "limitations",
+        "title": "Next steps",
+        "body": [
+          "The repository currently contains the project outline, without pipeline code or a deployed environment. I’ll add implementation details, screenshots and measurements as the work progresses."
+        ]
+      }
     ]
   },
   {
-    "slug":"transitpulse",
-    "number":"03",
-    "title":"TransitPulse",
-    "short":"A future exploration in streaming transit data.",
-    "category":"Streaming platform concept",
-    "status":"Planned · Concept",
-    "stack":["Streaming concepts","Event-time processing","Data quality"],
-    "repo":null,
-    "intro":"A reserved space for a future transit streaming project. The direction is to explore event ingestion, time-aware processing and analytical serving; no implementation or public repository is available yet.",
-    "scope":"Concept only. Technologies, data source and delivery milestones have not been finalized. All design directions on this page describe future exploration.",
-    "sections":[
-      {"id":"problem","title":"Problem & data-source discovery","body":["A future discovery phase will choose a public transit feed and a specific analytical question. Feed access, update cadence, usage terms and event fields need to be established before selecting a stack."]},
-      {"id":"architecture","title":"Architecture to investigate","body":["Potential areas of study include event ingestion, event-time versus processing-time semantics, late-arriving records, duplicate handling and a queryable analytical layer. These are design questions, not implemented features."]},
-      {"id":"implementation","title":"Implementation & validation plan","body":["Ingestion, transformations, storage, modelling, orchestration and data-quality rules remain unimplemented. The first useful milestone will be a reproducible sample feed, a defined event schema and tests for missing, duplicated and late records."]},
-      {"id":"limitations","title":"Deployment, performance & limitations","body":["No code, tests, deployment, screenshots or performance measurements are available. This page uses the same case-study structure as the implemented learning project so evidence can be added as the project progresses."]}
+    "slug": "transitpulse",
+    "number": "03",
+    "title": "TransitPulse",
+    "short": "A future exploration in streaming transit data.",
+    "category": "Streaming platform concept",
+    "status": "Planned concept",
+    "stack": [
+      "Streaming concepts",
+      "Event-time processing",
+      "Data quality"
+    ],
+    "repo": null,
+    "intro": "TransitPulse is a future exploration of streaming transit data, with a focus on event time, late records and useful analytical views.",
+    "scope": "I’m starting with the data source and the questions it can answer. The stack and implementation will follow that discovery.",
+    "sections": [
+      {
+        "id": "problem",
+        "title": "Finding the right feed",
+        "body": [
+          "Choose a public transit feed and a clear analytical question. Understand its update cadence, event fields and usage terms before settling on the stack."
+        ]
+      },
+      {
+        "id": "architecture",
+        "title": "Questions to explore",
+        "body": [
+          "How should the pipeline handle late records? What identifies a duplicate? Which event-time windows make the results useful? These questions will shape the ingestion and analytical layers."
+        ]
+      },
+      {
+        "id": "implementation",
+        "title": "A small first milestone",
+        "body": [
+          "Start with a reproducible sample feed, a defined event schema and tests for missing, duplicated and late records. Then add storage, transformations and analytical queries."
+        ]
+      },
+      {
+        "id": "limitations",
+        "title": "Next steps",
+        "body": [
+          "This is a project concept, with no code or public repository yet. I’ll expand the walkthrough once the first working slice is ready."
+        ]
+      }
     ]
   }
 ]

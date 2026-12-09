@@ -41,7 +41,7 @@ for(const [device,width,height] of [['desktop',1440,1000],['tablet',768,1024],['
         }
       }
       if(name==='fire-case-study'&&device==='desktop'&&appearance==='light'){
-        for(const label of ['Streaming','DLT definitions']){
+        for(const label of ['Streaming','Declarative pipelines']){
           await page.getByRole('tab',{name:label,exact:true}).click();
           const file=`fire-interaction-${label==='Streaming'?'streaming':'dlt'}.png`;
           await page.locator('.implementation-explorer').screenshot({path:`${dir}/${file}`});

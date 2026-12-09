@@ -7,10 +7,11 @@ import json, argparse, hashlib, re
 class Document(HTMLParser):
     def __init__(self,text):
         super().__init__(convert_charrefs=True)
-        self.ids=[]; self.refs=[]; self.images=[]; self.h1=0; self.canonical=[]; self.title=0; self.labels=[]
+        self.ids=[]; self.refs=[]; self.images=[]; self.h1=0; self.canonical=[]; self.title=0; self.labels=[]; self.svg_depth=0
         self.feed(text)
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=='svg':self.svg_depth+=1
         if 'id' in a:self.ids.append(a['id'])
         if tag=='a' and 'href' in a:self.refs.append(a['href'])
         if tag in ['img','script','source'] and a.get('src'):self.refs.append(a['src'])
@@ -19,7 +20,9 @@ class Document(HTMLParser):
             elif a.get('rel') in ['stylesheet','icon','preload']:self.refs.append(a['href'])
         if tag=='img':self.images.append(a)
         if tag=='h1':self.h1+=1
-        if tag=='title':self.title+=1
+        if tag=='title' and not self.svg_depth:self.title+=1
+    def handle_endtag(self,tag):
+        if tag=='svg':self.svg_depth-=1
 
 def run(root):
     pages={p.relative_to(root).as_posix():Document(p.read_text(encoding='utf-8')) for p in root.rglob('*.html') if not any(x.startswith('.') for x in p.relative_to(root).parts)}

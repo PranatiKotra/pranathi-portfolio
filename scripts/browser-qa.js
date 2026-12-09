@@ -39,10 +39,10 @@ async page => {
   await page.getByRole('button',{name:'03 Gold'}).click();
   if (!(await page.locator('#layer-description').innerText()).includes('Make the data useful')) throw Error('Layer explorer failed');
   results.interactions.push('Lakehouse layer selection changes the description and pressed state');
-  await page.getByRole('button',{name:'Dark appearance'}).click();
+  await page.getByRole('button',{name:'Dark appearance',exact:true}).click();
   await page.reload();
   if (!(await page.locator('body').getAttribute('class')).includes('dark-mode')) throw Error('Theme was not persisted');
-  await page.getByRole('button',{name:'Light appearance'}).click();
+  await page.getByRole('button',{name:'Light appearance',exact:true}).click();
   results.interactions.push('Dark/light appearance toggles and persists across reload');
   await page.locator('#senderEmail').fill('invalid');
   await page.locator('#contactMessage').fill('Review inquiry');
