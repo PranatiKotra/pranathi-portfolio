@@ -69,7 +69,7 @@ function selectLayer(key) {
     description.replaceChildren(strong, document.createTextNode(' ' + data.description));
     document.getElementById('layer-technologies').textContent = data.technologies;
     const table = document.getElementById('layer-example-table');
-    table.setAttribute('aria-label', 'Illustrative ' + key + ' data');
+    table.setAttribute('aria-label', 'Sample ' + key + ' data');
     const header = document.createElement('tr'), row = document.createElement('tr');
     data.columns.forEach(value => { const cell = document.createElement('th'); cell.scope = 'col'; cell.textContent = value; header.append(cell); });
     data.row.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });

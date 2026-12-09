@@ -95,8 +95,8 @@
       "Power BI"
     ],
     "repo": "https://github.com/PranatiKotra/RetailIQ-Azure-Databricks-Retail-Analytics-Platform",
-    "intro": "I’m planning a retail analytics platform around Azure Databricks, Delta Lake and medallion architecture.",
-    "scope": "The next milestone is a small source-to-Delta pipeline. For now, the repository outlines the intended Azure stack.",
+    "intro": "I’m planning a retail analytics platform for sales and inventory reporting.",
+    "scope": "Planned project. The first milestone is a reproducible source-to-Delta pipeline.",
     "sections": [
       {
         "id": "problem",
@@ -113,13 +113,6 @@
         ]
       },
       {
-        "id": "implementation",
-        "title": "First implementation milestone",
-        "body": [
-          "Build one reproducible ingestion and transformation path, with clear input schemas, storage conventions and validation queries. The model will follow the chosen analytical question."
-        ]
-      },
-      {
         "id": "quality",
         "title": "Quality & orchestration",
         "body": [
@@ -130,7 +123,7 @@
         "id": "limitations",
         "title": "Next steps",
         "body": [
-          "The repository currently contains the project outline, without pipeline code or a deployed environment. I’ll add implementation details, screenshots and measurements as the work progresses."
+          "The repository contains an outline. Next, choose the dataset, build the first ingestion path and add validation queries before expanding into orchestration and reporting."
         ]
       }
     ]
@@ -148,8 +141,8 @@
       "Data quality"
     ],
     "repo": null,
-    "intro": "TransitPulse is a future exploration of streaming transit data, with a focus on event time, late records and useful analytical views.",
-    "scope": "I’m starting with the data source and the questions it can answer. The stack and implementation will follow that discovery.",
+    "intro": "A planned transit-data project focused on late records and event-time analytics.",
+    "scope": "Concept stage. I’ll choose a public feed before settling on the stack.",
     "sections": [
       {
         "id": "problem",
@@ -170,13 +163,6 @@
         "title": "A small first milestone",
         "body": [
           "Start with a reproducible sample feed, a defined event schema and tests for missing, duplicated and late records. Then add storage, transformations and analytical queries."
-        ]
-      },
-      {
-        "id": "limitations",
-        "title": "Next steps",
-        "body": [
-          "This is a project concept, with no code or public repository yet. I’ll expand the walkthrough once the first working slice is ready."
         ]
       }
     ]

@@ -15,7 +15,7 @@ async function layerState(key){
   const expected={bronze:'Start with the source.',silver:'Give the data structure.',gold:'Make the data useful.'};
   assert((await page.locator('#layer-description').innerText()).startsWith(expected[key]),'Wrong description');
   assert((await page.locator('#layer-example-table').getAttribute('aria-label')).includes(key),'Wrong sample table');
-  assert((await page.locator('.layer-example>p').innerText()).includes('Illustrative'),'Example is not labelled');
+  assert((await page.locator('.layer-example>p').innerText())=== 'Sample data','Example is not labelled');
   assert((await page.locator('.figure-header .mono').innerText()).startsWith('0'+(['bronze','silver','gold'].indexOf(key)+1)),'Pagination out of sync');
 }
 async function clickSurface(key,touch=false,targetPage=page){
@@ -77,6 +77,55 @@ assert(await mp.getByRole('button',{name:'Switch to dark appearance',exact:true}
 await mp.getByRole('button',{name:'Switch to dark appearance',exact:true}).tap();assert(await mp.evaluate(()=>document.documentElement.dataset.theme)==='dark','Mobile theme tap failed');
 results.passed.push('Touch taps select all actual layers, and the mobile menu exposes a working appearance toggle');
 await mobile.close();
+// Exhaustive states for every interactive SVG control in both appearances.
+results.stateChecks=[];
+for(const appearance of ['light','dark']) {
+  await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),appearance);
+  await page.goto(origin);
+  assert(await page.locator('.layer-instruction').innerText()==='Select a layer to explore.','Layer instruction missing');
+  for(const control of await page.locator('.lakehouse-svg [role="button"]').all()) {
+    const key=await control.getAttribute('data-layer-svg')||await control.getAttribute('data-layer-part');
+    if(await control.getAttribute('data-layer-svg')) {
+      await page.locator('.lakehouse-svg').scrollIntoViewIfNeeded();
+      const xy={bronze:[220,350],silver:[220,285],gold:[295,140]}[key];
+      const point=await page.locator('.lakehouse-svg').evaluate((svg,p)=>{const q=new DOMPoint(...p).matrixTransform(svg.getScreenCTM());return {x:q.x,y:q.y};},xy);
+      await page.mouse.move(point.x,point.y);
+    } else await control.locator('.interactive-hit').hover();
+    const edge=control.locator('.layer-edge, g path, path').first();
+    assert(await edge.evaluate(el=>getComputedStyle(el).strokeWidth)==='2.5px','Missing layer hover: '+key);
+    await page.mouse.move(0,0);await page.keyboard.press('Tab');await control.focus();
+    assert(await control.evaluate(el=>el.matches(':focus-visible')),'Missing layer keyboard focus: '+key);
+    await page.keyboard.press('Enter');
+    assert(await control.getAttribute('aria-pressed')==='true','Missing selected layer state: '+key);
+    results.stateChecks.push({appearance,control:key,hover:true,focus:true,selected:true});
+  }
+  await page.goto(origin+'/projects/fire-incidents.html');
+  for(const control of await page.locator('.architecture-figure [data-arch-node]').all()) {
+    const key=await control.getAttribute('data-arch-node');
+    await control.hover();await page.waitForTimeout(230);
+    assert(await control.locator('rect').evaluate(el=>getComputedStyle(el).strokeWidth)==='2.5px','Missing node hover: '+key);
+    await page.mouse.move(0,0);await page.keyboard.press('Tab');await control.focus();
+    assert(await control.locator('rect').evaluate(el=>getComputedStyle(el).strokeWidth)==='3px','Missing node focus: '+key);
+    await page.keyboard.press('Space');
+    assert(await control.getAttribute('aria-pressed')==='true','Missing node selected state: '+key);
+    results.stateChecks.push({appearance,control:key,hover:true,focus:true,selected:true});
+  }
+  const touchContext=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:appearance});
+  const tp=await touchContext.newPage();await tp.goto(origin);
+  for(const key of ['bronze','silver','gold']) {
+    await clickSurface(key,true,tp);
+    assert(await tp.locator(`[data-layer-svg="${key}"]`).getAttribute('aria-pressed')==='true','Touch layer state failed');
+    results.stateChecks.push({appearance,control:key,touch:true,selected:true});
+  }
+  await tp.goto(origin+'/projects/fire-incidents.html');
+  for(const control of await tp.locator('.architecture-figure [data-arch-node]').all()) {
+    await control.locator('rect').tap();
+    assert(await control.getAttribute('aria-pressed')==='true','Touch node state failed');
+    results.stateChecks.push({appearance,control:await control.getAttribute('data-arch-node'),touch:true,selected:true});
+  }
+  await touchContext.close();
+}
+results.passed.push('All SVG layers, source/output controls and architecture nodes have hover, keyboard focus and selected states in both themes; all layers and nodes support mobile touch');
 const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844},colorScheme:'dark'});const np=await nojs.newPage();await np.goto(origin);
 assert(await np.locator('#layer-description').isVisible(),'Static description missing');assert(await np.locator('#layer-example-table').isVisible(),'Static illustrative sample missing');
 assert(await np.locator('body').evaluate(el=>getComputedStyle(el).backgroundColor)==='rgb(33, 29, 45)','No-JS dark fallback missing');

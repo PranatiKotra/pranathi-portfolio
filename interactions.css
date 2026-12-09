@@ -44,9 +44,9 @@
 .lakehouse-svg [role="button"]:focus-visible rect { stroke:var(--accent); stroke-width:3; stroke-dasharray:4 3; }
 .lakehouse-output:focus-visible { outline:2px dashed var(--accent)!important; outline-offset:4px; }
 .hero-figure figcaption { min-height:62px; margin-top:14px; }
-.layer-technologies { margin:4px 8px 0; font-size:10px; color:var(--accent); line-height:1.8; }
+.layer-technologies { margin:4px 8px 0; font-size:11px; color:var(--accent); line-height:1.8; }
 .layer-example { margin:8px 8px 0; border-top:1px solid var(--line); padding-top:7px; }
-.layer-example>p { font-size:9px; color:var(--muted); margin-bottom:5px; }
+.layer-example>p { font-size:11px; color:var(--muted); margin-bottom:5px; }
 .layer-example table { width:100%; border-collapse:collapse; font:10px/1.8 'Courier New',monospace; text-align:left; color:var(--ink); }
 .layer-example th { font-weight:600; color:var(--muted); }
 .layer-example td,.layer-example th { padding:2px 9px 2px 0; }
@@ -67,6 +67,24 @@
 .fire-svg[data-active-path="batch"] [data-arch-path="batch"] rect,
 .fire-svg[data-active-path="stream"] [data-arch-path="stream"] rect,
 .fire-svg[data-active-path="dlt"] [data-arch-path="dlt"] rect { stroke:var(--accent); }
+/* Final polish within the approved typography and spacing system. */
+.layer-instruction { margin:4px 8px 0; font-size:11px; line-height:1.6; color:var(--muted); }
+.tags li,.case-hero .tags li { font-size:11px; }
+.experience-copy ul { font-size:13px; line-height:1.9; }
+.skill-evidence { font-size:12px; }
+.architecture-figure figcaption,.notebook-evidence figcaption,.visual-caption { font-size:11px; line-height:1.8; }
+.architecture-detail p { font-size:13px; }
+.index-thumbnail { width:220px; flex:0 0 220px; background:var(--surface); border-radius:var(--radius); overflow:hidden; }
+.index-thumbnail svg { display:block; width:100%; height:auto; }
+.index-feature-copy { flex:1; }
+@media(hover:hover) {
+  .lakehouse-svg [role="button"]:hover .layer-edge,
+  .lakehouse-source:hover>g path,.lakehouse-output:hover path { stroke:var(--accent); stroke-width:2.5; }
+  .arch-node[role="button"]:hover rect { fill:var(--diagram-active); stroke:var(--accent); stroke-width:2.5; }
+}
+.lakehouse-svg [role="button"]:active .layer-edge,
+.lakehouse-source:active>g path,.lakehouse-output:active path { stroke:var(--accent); stroke-width:3; }
+.arch-node[role="button"]:active rect { fill:var(--diagram-active); stroke:var(--accent); stroke-width:3; }
 html:not(.js) .appearance-toggle,html:not(.js) [data-theme-toggle] { display:none; }
 html:not(.js) .layer-technologies { margin-top:12px; }
 @media(max-width:800px) {
@@ -76,6 +94,7 @@ html:not(.js) .layer-technologies { margin-top:12px; }
   .appearance-toggle { width:36px; height:40px; }
 }
 @media(max-width:700px) {
+  .index-thumbnail { width:220px; flex-basis:auto; }
   .header-inner { flex-wrap:wrap; }
   .header-controls { order:2; margin-left:auto; gap:9px; }
   .site-nav { order:3; width:100%; display:grid; grid-template-columns:1fr 1fr; gap:5px 25px; padding:12px 0 22px; font-size:12px; }

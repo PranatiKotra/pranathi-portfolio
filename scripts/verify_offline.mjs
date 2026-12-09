@@ -9,9 +9,9 @@ const context=await browser.newContext({offline:true,viewport:{width:1440,height
 const page=await context.newPage();const network=[];const errors=[];
 page.on('request',request=>{if(/^https?:/.test(request.url()))network.push(request.url());});
 page.on('pageerror',error=>errors.push(error.message));
-const file=path.resolve('Pranathi_Portfolio_Offline_Review/Pranathi_Portfolio_Offline_Review.html');
+const file=path.resolve(process.argv[2]||'Pranathi_Portfolio_Offline_Review/Pranathi_Portfolio_Offline_Review.html');
 await page.goto(pathToFileURL(file).href,{waitUntil:'domcontentloaded'});
-const expected=JSON.parse(await fs.readFile('Pranathi_Portfolio_Offline_Review/screenshot-manifest.json','utf8')).length;
+const expected=JSON.parse(await fs.readFile(path.join(path.dirname(file),'screenshot-manifest.json'),'utf8')).length;
 const captures=await page.locator('.capture').count();if(captures!==expected)throw Error('Missing screenshots');
 const first=page.locator('.capture').first();await first.locator('summary').click();
 await first.locator('img').evaluate(image=>image.decode());

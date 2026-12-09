@@ -36,6 +36,16 @@ RetailIQ remains planned and TransitPulse remains a concept; neither is presente
 ## Privacy
 
 Detailed historical claim-verification reports were copied to ignored internal review storage and removed from the public repository tree. Existing private knowledge sources were not overwritten. No private career-planning material, salary targets, internal staffing information, employer documents or confidential client data appear on the public site. The portable package is a private review artifact and is excluded from the deployment build.
+
+## Publication-approval refinements
+
+The lakehouse example is labelled “Sample data” and sits separately from the Fire Incident case study's genuine saved notebook output. “Select a layer to explore.” appears immediately beneath the illustration. Supporting technology labels, experience descriptions and diagram captions are slightly larger within the existing Manrope hierarchy. Every interactive SVG control has hover, focus, pressed and selected styling using the same theme tokens.
+
+The work index reuses the existing architecture as a restrained Fire Incident thumbnail. Duplicate planned-project descriptions were removed, and RetailIQ's repository link now accurately describes its outline rather than claiming SQL or notebook exports. RetailIQ remains planned; TransitPulse remains a concept. The approved resume, chronology, professional links and credential titles are preserved. The official Microsoft overview and public GitHub destinations responded successfully; LinkedIn and LeetCode limit automated requests. Personal credential URLs remain unavailable and have not been invented.
+
+The enhanced mobile navigation state is established in the synchronous bootstrap before styles render. This prevents a first-paint jump from an expanded static menu to the collapsed interactive menu while retaining the readable no-JavaScript fallback.
+
+The complete archive is named Pranathi_Portfolio_Final_Offline_Review.zip. It contains the standalone HTML, full PDF, Markdown report, original screenshots, both GIFs, actual JSON browser results, approved resume and QA summary. The compact Visual Review ZIP is a separate legacy subset and should not be used as the complete handoff.
 '''
     (out/'Updated_Content_Audit.md').write_text(audit,encoding='utf-8')
     interaction_text='# Interaction testing results\n\nReal browser input was used, rather than synthetic dispatch or forced clicks.\n\n'+''.join('- '+x+'.\n' for x in interaction['passed'])+f'\nJavaScript errors: {len(interaction["errors"])}.\n\n'

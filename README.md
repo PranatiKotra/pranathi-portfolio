@@ -86,3 +86,5 @@ python scripts/seal_final_review.py
 ```
 
 The HTML uses embedded data images and inline styles/scripts and has been tested from a file URL with networking disabled. The complete PDF segments long pages at readable scale instead of shrinking the entire page into a thumbnail. These packages are for review and are not deployment artifacts.
+
+Use **Pranathi_Portfolio_Final_Offline_Review.zip** for the complete handoff. The seal step checks every archived file against its source bytes and requires the full PDF, offline HTML, Markdown report, screenshots, both GIFs, browser results, resume and QA summary. `Pranathi_Portfolio_Visual_Review.zip` is only the earlier compact visual subset.
