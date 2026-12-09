@@ -1,0 +1,6 @@
+.review/
+.playwright-cli/
+__pycache__/
+node_modules/
+build/
+*.log
