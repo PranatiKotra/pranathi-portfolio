@@ -37,6 +37,7 @@ The standard build uses only Python's standard library. `build/` is a clean, ign
 - `/projects/retailiq.html`: clearly marked planning-stage platform.
 - `/projects/transitpulse.html`: future streaming-project concept.
 - `/projects/archive.html`: earlier academic work.
+- `/projects/index.html`: work index separating implementation, professional analytics, planned lab concepts and academic work.
 - `/notes.html`: two source-grounded technical notes.
 - `/resume.html`: readable resume and refined PDF download.
 - `/404.html`: GitHub Pages error page.
@@ -45,7 +46,7 @@ Original home-section anchors (`#hero`, `#about`, `#skills`, `#experience`, `#pr
 
 ## Review tooling
 
-Review evidence lives in ignored `.review/`; it must not be pushed. See [the redesign report](docs/redesign-review.md) for validation, content evidence, asset decisions and publication instructions.
+Review evidence lives in ignored `.review/`; it must not be pushed. See [the final refinement report](docs/premium-refinement-review.md) for current validation, content evidence, asset decisions and publication instructions. The earlier redesign report is retained as historical context.
 
 The optional browser scripts use review-only tools installed with:
 
@@ -64,3 +65,18 @@ python scripts/review_artifacts.py
 Keep learning projects, training, professional delivery and planned functionality distinct. Add personal credential links only when supplied and verified. Do not infer completed implementation from a README. Do not publish future-planning resumes or private employment information.
 
 The contact form opens the visitor's mail application. It does not send or store messages. Without JavaScript, a direct email link is available.
+
+## Portable review packages
+
+`portfolio_visual_review/` contains the twelve named PNGs and the concise visual PDF. `Pranathi_Portfolio_Offline_Review/` contains the complete embedded-image PDF, standalone HTML, 110 original PNGs, final content, resume, source-verification documents and lab reports. Both folders, standalone review files and ZIP archives are ignored and excluded from the production build.
+
+Review-only generation uses Pillow, fontTools, ReportLab, pypdf and PyMuPDF in addition to the browser tools above. After the final build, QA and mobile/desktop Lighthouse runs:
+
+```powershell
+node scripts/capture_offline.mjs
+python scripts/package_review.py
+python scripts/verify_review.py
+node scripts/verify_offline.mjs
+```
+
+The HTML uses embedded data images and inline styles/scripts and has been tested from a file URL with networking disabled. The complete PDF segments long pages at readable scale instead of shrinking the entire page into a thumbnail. These packages are for review and are not deployment artifacts.

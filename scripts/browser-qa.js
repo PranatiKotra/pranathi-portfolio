@@ -2,12 +2,14 @@
    Exercises behavior, every generated route, and responsive geometry. */
 async page => {
   const origin = 'http://127.0.0.1:4173';
-  const routes = ['/', '/resume.html', '/notes.html', '/projects/fire-incidents.html', '/projects/retailiq.html', '/projects/transitpulse.html', '/projects/archive.html', '/404.html'];
+  const routes = ['/', '/resume.html', '/notes.html', '/projects/fire-incidents.html', '/projects/retailiq.html', '/projects/transitpulse.html', '/projects/archive.html', '/projects/index.html', '/404.html'];
   const results = { routes: [], interactions: [], consoleErrors: [] };
   page.on('pageerror', error => results.consoleErrors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') results.consoleErrors.push(message.text()); });
   await page.goto(origin);
   await page.evaluate(() => localStorage.removeItem('portfolio-theme'));
+  for (const appearance of ['light','dark']) {
+  await page.evaluate(value=>localStorage.setItem('portfolio-theme',value),appearance);
   for (const width of [320,390,768,1440]) {
     await page.setViewportSize({width,height:900});
     for (const route of routes) {
@@ -22,9 +24,11 @@ async page => {
         h1Count: document.querySelectorAll('h1').length,
         invisibleContent: [...document.querySelectorAll('main section')].filter(el => getComputedStyle(el).opacity === '0').length
       }));
-      results.routes.push({width,route,status:response.status(),...geometry});
+      results.routes.push({appearance,width,route,status:response.status(),...geometry});
     }
   }
+  }
+  await page.evaluate(()=>localStorage.setItem('portfolio-theme','light'));
   await page.setViewportSize({width:390,height:844});
   await page.goto(origin);
   await page.getByRole('button',{name:'Menu'}).click();

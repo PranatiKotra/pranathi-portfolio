@@ -1,3 +1,5 @@
+> Historical first-redesign report. The final refinement review and current QA are in [premium-refinement-review.md](premium-refinement-review.md). Portable artifacts are in the two review packages.
+
 # Redesign review · 9 December 2026
 
 ## Review status
