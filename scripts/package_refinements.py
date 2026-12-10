@@ -8,8 +8,8 @@ from package_review import ReviewPDF,fonts
 
 ROOT=Path(__file__).resolve().parents[1];OUT=ROOT/'Pranathi_Final_Refinements_Review';SHOTS=OUT/'screenshots'
 qa=json.loads((OUT/'Interaction_Results.json').read_text())
-browser=json.loads((ROOT/'.review/browser-checks.json').read_text())
-axe=json.loads((ROOT/'.review/accessibility.json').read_text())
+browser=json.loads((ROOT/'.review/live-browser-checks.json').read_text())
+axe=json.loads((ROOT/'.review/live-accessibility.json').read_text())
 assert len(qa['screenshots'])==50 and len(qa['transitions'])==216
 assert not qa['errors'] and not browser['failures'] and not any(x['violations'] for x in axe)
 static=json.loads(subprocess.check_output(['python','scripts/validate.py','--root','build'],cwd=ROOT,text=True))
@@ -54,7 +54,7 @@ for prefix,name,duration in [('layer','Lakehouse_Interaction.gif',330),('theme',
     frames=[Image.open(p).convert('RGB') for p in sorted((ROOT/'.review/refinement-frames').glob(prefix+'-*.png'))]
     for im in frames:im.thumbnail((900,900))
     frames[0].save(records/name,save_all=True,append_images=frames[1:],duration=duration,loop=0,optimize=True)
-fonts();pdf=ReviewPDF(OUT/'Pranathi_Final_Refinements_Review.pdf')
+fonts();pdf=ReviewPDF(OUT/'Pranathi_Final_Refinements_Review.pdf',footer='10 December 2026 / Live website verification / kpranathi.in')
 pdf.page('Final polish. The approved identity, preserved.','Portrait / icons / six-node lakehouse')
 y=pdf.paragraph('Pranathi Kotra - kpranathi.in',size=25)
 y=pdf.paragraph('A focused refinement of the existing portfolio. The visual foundation, content, resume and metadata remain unchanged. The portrait retains its previous appearance; the diagram now has six coordinated concepts and geometry that follows the real rendered anchors.',y=y,size=20)
@@ -77,14 +77,16 @@ for appearance in ['light','dark']:
     pdf.single(SHOTS/f'hero-desktop-{appearance}.png','Complete desktop hero / '+appearance)
     pdf.tiles_for(SHOTS/f'hero-mobile-{appearance}.png','Complete mobile hero / '+appearance)
 pdf.page('QA and remaining limits','Measured local checks')
-pdf.paragraph(report.split('\n\n',1)[1].replace('- ','').replace('\n','<br/>'),size=16)
+pdf.paragraph(report.split('\n\n',1)[1].replace('- ',''),size=16)
 meta=pdf.save();shutil.copyfile(pdf.path,ROOT/pdf.path.name)
 cards=[]
 for name in qa['screenshots']:
     uri='data:image/png;base64,'+base64.b64encode((SHOTS/name).read_bytes()).decode()
-    cards.append(f'<details><summary>{escape(name)}</summary><a href="{uri}" target="_blank"><img src="{uri}" alt="{escape(name)}" loading="lazy"></a></details>')
+    cards.append(f'<details><summary>{escape(name)}</summary><img class="expand" src="{uri}" alt="{escape(name)}" loading="lazy" tabindex="0" role="button" aria-label="Expand {escape(name)}"></details>')
 gifs=''.join('<h3>'+name+'</h3><img src="data:image/gif;base64,'+base64.b64encode((records/name).read_bytes()).decode()+'" alt="Browser interaction recording">' for name in ['Lakehouse_Interaction.gif','Theme_Switching.gif'])
 html='<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Final portfolio refinements</title><style>body{font:16px/1.7 system-ui;margin:auto;padding:40px;max-width:1150px;background:#f8f7f4;color:#211d35}a{color:#6f559f}img{max-width:100%;height:auto}details{border-top:1px solid #dcd8e0;padding:14px 0}summary{cursor:pointer}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0edf4;padding:25px}nav{display:flex;gap:25px;flex-wrap:wrap}</style><h1>Final portfolio refinements</h1><p>Open directly without a server or internet connection. Expand a screenshot; select its image to open the full-resolution embedded original.</p><nav><a href="#changes">Changes</a><a href="#shots">Screenshots</a><a href="#recordings">Recordings</a><a href="#qa">QA</a></nav><section id="changes"><h2>Change summary</h2><pre>'+escape(summary)+'</pre></section><section id="shots"><h2>50 original screenshots</h2>'+''.join(cards)+'</section><section id="recordings"><h2>Working interactions</h2>'+gifs+'</section><section id="qa"><h2>Final QA</h2><pre>'+escape(report)+'</pre></section></html>'
+html=html.replace('</style>','dialog{max-width:96vw;max-height:94vh;overflow:auto;border:1px solid #6f559f}dialog img{max-width:none;width:auto;height:auto}dialog button{position:sticky;top:0}</style>')
+html=html.replace('</html>','''<dialog id="zoom"><button type="button">Close</button><img alt="Original-resolution screenshot"></dialog><script>const z=document.getElementById('zoom');let trigger;document.querySelectorAll('.expand').forEach(i=>{function show(){trigger=i;z.querySelector('img').src=i.src;z.showModal();z.querySelector('button').focus();}i.addEventListener('click',show);i.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});});z.querySelector('button').onclick=()=>z.close();z.addEventListener('close',()=>trigger?.focus());</script></html>''')
 assert '127.0.0.1' not in html and 'localhost' not in html
 (OUT/'Offline_Review.html').write_text(html,encoding='utf-8')
 doc=fitz.open(pdf.path);assert sum(len(p.get_images()) for p in doc)>15
