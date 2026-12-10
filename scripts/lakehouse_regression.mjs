@@ -52,8 +52,9 @@ async function check(page,key,where){
 }
 async function shot(page,locator,name){await locator.screenshot({path:out+'/screenshots/'+name+'.png'});results.screenshots.push(name+'.png');}
 async function portraitShot(page,locator,name){
- await locator.scrollIntoViewIfNeeded();const b=await locator.boundingBox(),s=await page.evaluate(()=>({x:scrollX,y:scrollY}));
- await page.screenshot({path:out+'/screenshots/'+name+'.png',clip:{x:b.x+s.x-7,y:b.y+s.y-7,width:b.width+14,height:b.height+14}});results.screenshots.push(name+'.png');
+ // Portrait styling is intentionally unchanged. Capture the real image bounds;
+ // document coordinates can exceed a viewport screenshot after scrolling.
+ await shot(page,locator,name);
 }
 for(const [device,width,height] of [['desktop',1440,1000],['tablet',768,1024],['mobile',390,844]]){
  const context=await browser.newContext({viewport:{width,height},hasTouch:device!=='desktop',isMobile:device==='mobile',colorScheme:'light'});

@@ -34,8 +34,8 @@ def fonts():
         pdfmetrics.registerFont(PDFTTFont(f'Manrope{weight}',str(dest)))
 
 class ReviewPDF:
-    def __init__(self,path):
-        self.path=path;self.c=canvas.Canvas(str(path),pagesize=SIZES,pageCompression=1)
+    def __init__(self,path,footer='10 December 2026 / Offline review / Not published'):
+        self.path=path;self.footer=footer;self.c=canvas.Canvas(str(path),pagesize=SIZES,pageCompression=1)
         self.c.setTitle(path.stem.replace('_',' '));self.c.setAuthor('Pranathi Kotra - portfolio review')
         self.page_count=0;self.tiles=[];self.titles=[]
     def page(self,title,kicker='Visual and professional review'):
@@ -48,7 +48,7 @@ class ReviewPDF:
         style=ParagraphStyle('heading',fontName='Manrope600',fontSize=30,leading=38,textColor=HexColor(INK))
         para=Paragraph(escape(normalized(title)),style);_,h=para.wrap(1052,90);para.drawOn(c,50,813-h+30)
         c.setStrokeColor(HexColor('#DCD5EF'));c.line(50,46,1102,46)
-        c.setFont('Manrope400',9);c.setFillColor(HexColor(MUTED));c.drawString(50,27,'10 December 2026 / Offline review / Not published')
+        c.setFont('Manrope400',9);c.setFillColor(HexColor(MUTED));c.drawString(50,27,self.footer)
         c.drawRightString(1102,27,f'{self.page_count:02d}')
         key=f'page-{self.page_count}';c.bookmarkPage(key);c.addOutlineEntry(normalized(title),key,level=0,closed=True)
     def paragraph(self,text,x=50,y=735,width=980,size=17):
