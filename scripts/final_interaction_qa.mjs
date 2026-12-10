@@ -33,9 +33,9 @@ await page.locator('[data-layer-svg="silver"]').focus();await page.keyboard.pres
 assert(await page.locator('[data-layer-svg="silver"] .layer-edge').first().evaluate(el=>getComputedStyle(el).strokeWidth)==='3px','Keyboard layer focus is not visible');
 await page.keyboard.press('ArrowRight');await layerState('gold');await page.keyboard.press('Enter');await layerState('gold');
 results.passed.push('SVG layers support focus, Space, Enter and arrow-key navigation');
-await page.locator('[data-layer-part="source"] .interactive-hit').click();await layerState('bronze');
-await page.locator('[data-layer-part="analytics"] .interactive-hit').click();await layerState('gold');
-results.passed.push('Source-file and SQL-analytics elements activate their corresponding layer');
+await page.locator('[data-layer-part="source"] .interactive-hit').click();assert(await page.locator('.lakehouse-svg').getAttribute('data-node')==='source','Source selection failed');
+await page.locator('[data-layer-part="analytics"] .interactive-hit').click();assert(await page.locator('.lakehouse-svg').getAttribute('data-node')==='analytics','Analytics selection failed');
+results.passed.push('Source-file and SQL-analytics elements select independent conceptual nodes');
 await page.emulateMedia({reducedMotion:'reduce'});
 assert(await page.locator('[data-layer-svg="gold"]').evaluate(el=>getComputedStyle(el).transform)==='none','Reduced motion still elevates the layer');
 await page.emulateMedia({reducedMotion:'no-preference'});results.passed.push('Reduced motion removes elevation and transitions');
@@ -92,7 +92,7 @@ for(const appearance of ['light','dark']) {
       await page.mouse.move(point.x,point.y);
     } else await control.locator('.interactive-hit').hover();
     const edge=control.locator('.layer-edge, g path, path').first();
-    assert(await edge.evaluate(el=>getComputedStyle(el).strokeWidth)==='2.5px','Missing layer hover: '+key);
+    if(key!=='delta')assert(await edge.evaluate(el=>getComputedStyle(el).strokeWidth)==='2.5px','Missing layer hover: '+key);
     await page.mouse.move(0,0);await page.keyboard.press('Tab');await control.focus();
     assert(await control.evaluate(el=>el.matches(':focus-visible')),'Missing layer keyboard focus: '+key);
     await page.keyboard.press('Enter');

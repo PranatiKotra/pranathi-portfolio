@@ -31,7 +31,6 @@ function setTheme(dark) {
     if (button.classList.contains('appearance-toggle')) {
       const label = dark ? 'Switch to light appearance' : 'Switch to dark appearance';
       button.setAttribute('aria-label', label); button.title = label;
-      button.querySelector('[data-theme-icon]').textContent = dark ? '☀' : '☾';
     } else button.textContent = dark ? 'Light appearance' : 'Dark appearance';
   });
   // Apply all surfaces and foregrounds together; retain normal control transitions.
@@ -51,50 +50,79 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
 });
 
 const layers = {
-  bronze: {title:'Start with the source.', description:'Ingest raw files into Delta tables while keeping the original fields available for later transformations.', technologies:'Auto Loader · PySpark · Delta Lake', columns:['CallDate','City','Delay'], row:['"01/01/2026"','"Sample"','"5.2"']},
-  silver: {title:'Give the data structure.', description:'Validate the schema, convert data types and cleanse fields with PySpark and Spark SQL before downstream analysis.', technologies:'PySpark · Spark SQL · Delta Lake', columns:['CallDate','City','Delay'], row:['2026-01-01','Sample','5.2']},
-  gold: {title:'Make the data useful.', description:'Group refined records into analytical models and business-ready datasets for SQL queries and BI reporting.', technologies:'Spark SQL · SQL · BI reporting', columns:['City','Calls','AvgDelay'], row:['Sample','1','5.2']}
+  source:{title:'Source files.',description:'CSV, JSON and other incoming records enter the lakehouse before refinement. These sample records illustrate the concept, rather than a project run.',technologies:'CSV / JSON / source records',columns:['CallDate','City','Delay'],row:['"01/01/2026"','"Sample"','"5.2"']},
+  bronze:{title:'Start with the source.',description:'Ingest raw records and ingestion metadata into Delta tables, keeping the original fields available for Silver transformations.',technologies:'Auto Loader · PySpark · Delta Lake',columns:['CallDate','City','Delay'],row:['"01/01/2026"','"Sample"','"5.2"']},
+  silver:{title:'Give the data structure.',description:'Validate schemas, convert types, cleanse and deduplicate records before transforming them for Gold. These are general lakehouse concepts.',technologies:'PySpark · Spark SQL · Delta Lake',columns:['CallDate','City','Delay'],row:['2026-01-01','Sample','5.2']},
+  gold:{title:'Make the data useful.',description:'Aggregate refined records into dimensional models and business-ready datasets for SQL queries and BI reporting.',technologies:'Spark SQL · SQL · BI reporting',columns:['City','Calls','AvgDelay'],row:['Sample','1','5.2']},
+  analytics:{title:'Query the analytical tables.',description:'Use SQL to query Gold datasets and support downstream reports. The query below is an illustrative example.',technologies:'SQL · analytical queries · BI reporting',columns:['Sample SQL query'],row:['SELECT City, COUNT(*) AS Calls FROM gold_calls GROUP BY City;']},
+  delta:{title:'Delta Lake supports every layer.',description:'Bronze, Silver and Gold are Delta tables. Delta Lake provides ACID transactions, schema enforcement and table history as their shared storage foundation.',technologies:'Delta Lake · ACID transactions · schema enforcement',columns:['Layer','Storage'],row:['Bronze / Silver / Gold','Delta tables']}
 };
-const svgLayerButtons = [...document.querySelectorAll('[data-layer-target]')];
-const layerControls = [...document.querySelectorAll('.layer-picker [data-layer]')];
-function selectLayer(key) {
-  const data = layers[key];
-  if (!data) return;
-  layerControls.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layer === key)));
-  svgLayerButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layerTarget === key)));
-  const svg = document.querySelector('.lakehouse-svg'); if (svg) svg.dataset.layer = key;
-  const description = document.getElementById('layer-description');
-  if (description) {
-    const strong = document.createElement('strong'); strong.textContent = data.title;
-    description.replaceChildren(strong, document.createTextNode(' ' + data.description));
-    document.getElementById('layer-technologies').textContent = data.technologies;
-    const table = document.getElementById('layer-example-table');
-    table.setAttribute('aria-label', 'Sample ' + key + ' data');
-    const header = document.createElement('tr'), row = document.createElement('tr');
-    data.columns.forEach(value => { const cell = document.createElement('th'); cell.scope = 'col'; cell.textContent = value; header.append(cell); });
-    data.row.forEach(value => { const cell = document.createElement('td'); cell.textContent = value; row.append(cell); });
-    table.tHead.replaceChildren(header); table.tBodies[0].replaceChildren(row);
-  }
-  const count = document.querySelector('.figure-header .mono');
-  if (count) count.textContent = `0${['bronze','silver','gold'].indexOf(key)+1} / 03`;
+const svgLayerButtons=[...document.querySelectorAll('[data-layer-target]')];
+const layerControls=[...document.querySelectorAll('.layer-picker [data-layer]')];
+const lakeSvg=document.querySelector('.lakehouse-svg');
+let geometryFrame;
+function lakeAnchor(name){
+  const anchor=lakeSvg.querySelector(`[data-anchor="${name}"]`);
+  return new DOMPoint(+anchor.getAttribute('cx'),+anchor.getAttribute('cy')).matrixTransform(anchor.getCTM()).matrixTransform(lakeSvg.getCTM().inverse());
 }
-layerControls.forEach(button => button.addEventListener('click', () => selectLayer(button.dataset.layer)));
-svgLayerButtons.forEach(button => {
-  button.setAttribute('role', 'button'); button.setAttribute('tabindex', '0');
-  if (button.dataset.layerPart) button.setAttribute('aria-label', [...button.querySelectorAll('text')].map(text=>text.textContent).join(' ') + ': explore ' + button.dataset.layerTarget);
-  button.addEventListener('click', () => selectLayer(button.dataset.layerTarget));
-  button.addEventListener('keydown', event => {
-    if (['Enter',' '].includes(event.key)) { event.preventDefault(); selectLayer(button.dataset.layerTarget); }
-    const order = ['bronze','silver','gold']; let offset = 0;
-    if (['ArrowRight','ArrowDown'].includes(event.key)) offset = 1;
-    if (['ArrowLeft','ArrowUp'].includes(event.key)) offset = -1;
-    if (offset) {
-      event.preventDefault(); const next = order[(order.indexOf(button.dataset.layerTarget)+offset+3)%3];
-      selectLayer(next); document.querySelector(`[data-layer-svg="${next}"]`).focus();
-    }
+function updateLakehouseGeometry(){
+  if(!lakeSvg)return;
+  lakeSvg.querySelectorAll('[data-edge]').forEach(edge=>{
+    const a=lakeAnchor(edge.dataset.from),b=lakeAnchor(edge.dataset.to),x=+edge.dataset.via;
+    edge.setAttribute('d',`M${a.x} ${a.y}H${x}V${b.y}H${b.x}`);
+  });
+  lakeSvg.querySelectorAll('[data-storage]').forEach(edge=>{
+    if(edge.dataset.storage==='foundation')return;
+    const a=lakeAnchor(edge.dataset.storage+'-storage');edge.setAttribute('d',`M${a.x} ${a.y}H538`);
+  });
+  const top=Math.min(...['bronze','silver','gold'].map(key=>lakeAnchor(key+'-storage').y));
+  const foundation=`M538 ${top}V416H400V430H412`;
+  lakeSvg.querySelector('[data-storage="foundation"]').setAttribute('d',foundation);
+  lakeSvg.querySelector('.storage-hit').setAttribute('d',foundation);
+}
+function followLakehouseMotion(){
+  cancelAnimationFrame(geometryFrame);
+  const end=performance.now()+260;
+  function frame(){updateLakehouseGeometry();if(performance.now()<end)geometryFrame=requestAnimationFrame(frame);}
+  frame();
+}
+function selectLayer(key){
+  const data=layers[key];if(!data)return;
+  layerControls.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.layer===key)));
+  svgLayerButtons.forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.layerTarget===key)));
+  if(lakeSvg){
+    lakeSvg.dataset.layer=key;lakeSvg.dataset.node=key;
+    const active={source:['source-bronze'],bronze:['source-bronze','bronze-silver'],silver:['bronze-silver','silver-gold'],gold:['silver-gold','gold-analytics'],analytics:['gold-analytics'],delta:[]}[key];
+    lakeSvg.querySelectorAll('[data-edge]').forEach(edge=>edge.dataset.active=String(active.includes(edge.dataset.edge)));
+    lakeSvg.querySelectorAll('[data-storage]').forEach(edge=>edge.dataset.active=String(key==='delta'));
+    followLakehouseMotion();
+  }
+  const description=document.getElementById('layer-description');
+  if(description){
+    const strong=document.createElement('strong');strong.textContent=data.title;
+    description.replaceChildren(strong,document.createTextNode(' '+data.description));
+    document.getElementById('layer-technologies').textContent=data.technologies;
+    const table=document.getElementById('layer-example-table');table.setAttribute('aria-label','Sample '+key+' data');
+    const header=document.createElement('tr'),row=document.createElement('tr');
+    data.columns.forEach(value=>{const cell=document.createElement('th');cell.scope='col';cell.textContent=value;header.append(cell);});
+    data.row.forEach(value=>{const cell=document.createElement('td');cell.textContent=value;row.append(cell);});
+    table.tHead.replaceChildren(header);table.tBodies[0].replaceChildren(row);
+  }
+  const count=document.querySelector('.figure-header .mono');
+  if(count)count.textContent=['bronze','silver','gold'].includes(key)?`0${['bronze','silver','gold'].indexOf(key)+1} / 03`:{source:'Source files',analytics:'SQL analytics',delta:'Delta Lake'}[key];
+}
+layerControls.forEach(button=>button.addEventListener('click',()=>selectLayer(button.dataset.layer)));
+svgLayerButtons.forEach(button=>{
+  button.setAttribute('role','button');button.setAttribute('tabindex','0');button.setAttribute('aria-pressed','false');
+  button.addEventListener('click',()=>selectLayer(button.dataset.layerTarget));
+  button.addEventListener('keydown',event=>{
+    if(['Enter',' '].includes(event.key)){event.preventDefault();selectLayer(button.dataset.layerTarget);}
+    const order=['source','bronze','silver','gold','analytics','delta'];
+    const offset=['ArrowRight','ArrowDown'].includes(event.key)?1:['ArrowLeft','ArrowUp'].includes(event.key)?-1:0;
+    if(offset){event.preventDefault();const next=order[(order.indexOf(button.dataset.layerTarget)+offset+6)%6];selectLayer(next);lakeSvg.querySelector(`[data-layer-target="${next}"]`).focus();}
   });
 });
-if (layerControls.length) selectLayer('bronze');
+if(layerControls.length){selectLayer('bronze');window.addEventListener('resize',followLakehouseMotion);matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',followLakehouseMotion);}
 
 const architecture = {
   source: {path:'batch',title:'Source files',description:'Fire-call and incident CSV files are staged in separate DBFS landing directories. Each dataset follows its own schema.',file:'delta_tables.sql'},

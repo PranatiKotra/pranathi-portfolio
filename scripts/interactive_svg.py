@@ -35,7 +35,18 @@ def themed(root,prefix):
 
 def lakehouse():
     original=ET.parse(ROOT/'public/lakehouse.svg').getroot();items=list(original)
-    root=ET.Element(NS+'svg',{'viewBox':'0 0 560 470','class':'lakehouse-svg','fill':'none','role':'group','aria-label':'Lakehouse layers: Bronze ingestion, Silver transformations and Gold analytics'})
+    root=ET.Element(NS+'svg',{'viewBox':'0 0 560 470','class':'lakehouse-svg','fill':'none','role':'group','aria-label':'Conceptual lakehouse: Source files to Bronze, Silver, Gold and SQL analytics, supported by Delta Lake'})
+    def anchor(parent,key,x,y):
+        ET.SubElement(parent,NS+'circle',{'data-anchor':key,'cx':str(x),'cy':str(y),'r':'0','aria-hidden':'true'})
+    connections=ET.SubElement(root,NS+'g',{'class':'lakehouse-connections','aria-hidden':'true'})
+    # One definition per real relationship. JS reads the attached anchor circles
+    # through their current transforms, including every animation frame.
+    edges=[('source-bronze','source','bronze-in',20),('bronze-silver','bronze-top','silver-top',108),('silver-gold','silver-top','gold-top',108),('gold-analytics','gold-out','analytics',511)]
+    for name,start,end,via in edges:
+        ET.SubElement(connections,NS+'path',{'class':'flow-connection','data-edge':name,'data-from':start,'data-to':end,'data-via':str(via)})
+    for key in ['bronze','silver','gold']:
+        ET.SubElement(connections,NS+'path',{'class':'storage-connection','data-storage':key})
+    ET.SubElement(connections,NS+'path',{'class':'storage-connection','data-storage':'foundation','d':'M538 167V416H400V430H412'})
     # Preserve the exact isometric shapes and their paint order.
     paths=list(items[7]);labels=list(items[9])
     for index,key in enumerate(['bronze','silver','gold']):
@@ -47,17 +58,33 @@ def lakehouse():
         label=deepcopy(labels[2-index])
         label.attrib.update({'font-family':'Arial, sans-serif','font-size':'11','font-weight':'600','letter-spacing':'2','fill':'#443456'})
         g.append(label)
-    source=ET.SubElement(root,NS+'g',{'class':'lakehouse-source','data-layer-target':'bronze','data-layer-part':'source','role':'img','aria-label':'Source files: raw data ingestion','tabindex':'-1'})
+        y={'bronze':292,'silver':226,'gold':160}[key]
+        anchor(g,key+'-top',126,y)
+        anchor(g,key+'-storage',458,y+7)
+        if key=='bronze':anchor(g,'bronze-in',126,316)
+        if key=='gold':anchor(g,'gold-out',458,155)
+    source=ET.SubElement(root,NS+'g',{'class':'lakehouse-source','data-layer-target':'source','data-layer-part':'source','role':'img','aria-label':'Source files','tabindex':'-1'})
     ET.SubElement(source,NS+'rect',{'class':'interactive-hit','x':'32','y':'35','width':'106','height':'115','rx':'4','fill':'transparent','stroke':'none'})
-    for item in items[3:6]:source.append(deepcopy(item))
+    for item in items[4:6]:source.append(deepcopy(item))
     label=deepcopy(list(items[6])[0]);label.attrib.update({'font-family':'Arial, sans-serif','font-size':'10','letter-spacing':'1.5','fill':'#67577E'});source.append(label)
-    out=ET.SubElement(root,NS+'g',{'class':'lakehouse-output','data-layer-target':'gold','data-layer-part':'analytics','role':'img','aria-label':'SQL analytics: analytical datasets','tabindex':'-1'})
+    anchor(source,'source',40,109)
+    out=ET.SubElement(root,NS+'g',{'class':'lakehouse-output','data-layer-target':'analytics','data-layer-part':'analytics','role':'img','aria-label':'SQL analytics','tabindex':'-1'})
     ET.SubElement(out,NS+'rect',{'class':'interactive-hit','x':'433','y':'28','width':'108','height':'90','rx':'4','fill':'transparent','stroke':'none'})
     for label in list(items[6])[1:]:
         label=deepcopy(label);label.attrib.update({'font-family':'Arial, sans-serif','font-size':'10','letter-spacing':'1.5','fill':'#67577E'});out.append(label)
-    out.append(deepcopy(items[11]));out.append(deepcopy(items[12]));out.append(deepcopy(items[13]))
-    ET.SubElement(root,NS+'path',{'class':'layer-connection silver-connection','d':'M112 286V224','fill':'none','stroke':'var(--accent, #7660AC)','stroke-width':'2','stroke-dasharray':'4 4','aria-hidden':'true'})
-    ET.SubElement(root,NS+'path',{'class':'layer-connection gold-connection','d':'M474 216V153','fill':'none','stroke':'var(--accent, #7660AC)','stroke-width':'2','stroke-dasharray':'4 4','aria-hidden':'true'})
+    out.append(deepcopy(items[13]));anchor(out,'analytics',511,105)
+    delta=ET.SubElement(root,NS+'g',{'class':'lakehouse-storage','data-layer-target':'delta','data-layer-part':'delta','role':'img','aria-label':'Delta Lake storage foundation','tabindex':'-1'})
+    ET.SubElement(delta,NS+'rect',{'class':'interactive-hit','x':'411','y':'406','width':'139','height':'64','fill':'transparent','stroke':'none','rx':'4'})
+    label=deepcopy(list(items[12])[0]);label.attrib.update({'font-family':'Arial, sans-serif','font-size':'10','letter-spacing':'1.4','fill':'#67577E'});delta.append(label)
+    ET.SubElement(delta,NS+'path',{'class':'storage-hit','d':'M538 167V416H400V430H412','stroke':'transparent','stroke-width':'22','pointer-events':'stroke'})
+    # A readable no-JS geometry uses the same anchors and routing rules.
+    coords={x.get('data-anchor'):(float(x.get('cx')),float(x.get('cy'))) for x in root.iter() if x.get('data-anchor')}
+    for edge in connections:
+        if edge.get('data-edge'):
+            a,b=coords[edge.get('data-from')],coords[edge.get('data-to')];v=edge.get('data-via')
+            edge.set('d',f'M{a[0]} {a[1]}H{v}V{b[1]}H{b[0]}')
+        elif edge.get('data-storage')!='foundation':
+            a=coords[edge.get('data-storage')+'-storage'];edge.set('d',f'M{a[0]} {a[1]}H538')
     return themed(root,'lake')
 
 NODES=[
