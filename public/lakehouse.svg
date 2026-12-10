@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 470" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">From raw files to analytical tables</title><desc id="desc">A conceptual lakehouse illustration: CSV files feed three stacked data layers labelled Bronze for raw data, Silver for refined data, and Gold for analytics.</desc>
+<defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" stroke="#7660AC" stroke-opacity=".08"/></pattern></defs>
+
+<g stroke="#ACA0C6" stroke-width="1.5"><path d="M61 118V255L126 292" stroke-dasharray="4 5"/><path d="M100 97V240L154 277" stroke-dasharray="4 5"/></g>
+<g fill="#F8F7F4" stroke="#C7BED8"><rect x="40" y="65" width="47" height="61" rx="3"/><rect x="81" y="42" width="47" height="61" rx="3"/></g>
+<g stroke="#A295BE" stroke-width="2"><path d="M51 80H75M51 88H75M51 96H67M92 57H116M92 65H116M92 73H108"/></g>
+<g font-family="Arial,sans-serif" font-size="10" letter-spacing="1.5" fill="#67577E"><text x="40" y="148">SOURCE FILES</text><text x="462" y="48">SQL</text><text x="438" y="63">ANALYTICS</text></g>
+<g stroke="#B6AACD" stroke-width="1.2">
+<path d="M126 292L299 202L458 287L284 381Z" fill="#DBD4E8"/><path d="M126 292V316L284 404V381Z" fill="#B3A3CA"/><path d="M284 381L458 287V311L284 404Z" fill="#C9BDDC"/>
+<path d="M126 226L299 136L458 221L284 315Z" fill="#E8E3F0"/><path d="M126 226V250L284 338V315Z" fill="#C9BDDC"/><path d="M284 315L458 221V245L284 338Z" fill="#D8CFE6"/>
+<path d="M126 160L299 70L458 155L284 249Z" fill="#F4F0F9"/><path d="M126 160V184L284 272V249Z" fill="#D5CAE6"/><path d="M284 249L458 155V179L284 272Z" fill="#E5DDF0"/>
+</g>
+<g stroke="#C7BDD8" stroke-width="1"><path d="M165 159L301 88L419 153L283 225Z"/><path d="M201 140L320 206M239 120L358 186M277 100L396 166M195 175L330 104M234 197L370 126"/></g>
+<g font-family="Arial,sans-serif" font-size="11" font-weight="600" letter-spacing="2" fill="#443456"><text transform="matrix(.88 .47 -.88 .47 161 176)">GOLD</text><text transform="matrix(.88 .47 -.88 .47 161 242)">SILVER</text><text transform="matrix(.88 .47 -.88 .47 161 308)">BRONZE</text></g>
+<g fill="#7660AC"><circle cx="301" cy="135" r="5"/><circle cx="340" cy="157" r="5"/><circle cx="263" cy="155" r="5"/><circle cx="302" cy="177" r="5"/></g>
+<g stroke="#9A8AB8" stroke-width="1.5"><path d="M458 155H510V85"/><path d="M284 404V430H412"/></g>
+<g font-family="Arial,sans-serif" font-size="10" letter-spacing="1.4" fill="#67577E"><text x="420" y="434">DELTA LAKE</text></g>
+<g stroke="#7660AC" stroke-width="1.5"><path d="M491 105V92M501 105V80M511 105V69"/></g>
+</svg>
