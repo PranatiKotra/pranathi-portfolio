@@ -15,6 +15,7 @@ Open http://127.0.0.1:4173/. The private local review gallery is at http://127.0
 - `content/profile.json`: professional experience, contact information and evidence-based skill categories.
 - `content/projects.json`: project status, technology lists, source links and case-study sections.
 - `scripts/build.py`: shared HTML shell, homepage, resume, notes and case-study renderer.
+- `scripts/local_icons.py` and `public/icons/`: locally vendored Lucide SVGs (ISC license), with shared sizing/strokes and action-specific icons. No icon font or runtime package is needed.
 - `style.css`: design tokens and responsive layouts.
 - `interactions.css`: shared light/dark tokens, SVG states and focus treatments.
 - `theme-init.js`: system or saved appearance applied before rendering.

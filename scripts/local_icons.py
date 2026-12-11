@@ -1,16 +1,15 @@
 """Small local SVG icons; no font glyphs or remote icon dependencies."""
 from html.parser import HTMLParser
+from pathlib import Path
+from xml.etree import ElementTree as ET
 
-UI_PATHS={
-    'arrow-up-right':'<path d="M7 17 17 7M7 7h10v10"/>',
-    'arrow-right':'<path d="M4 12h16m-6-6 6 6-6 6"/>',
-    'arrow-left':'<path d="M20 12H4m6-6-6 6 6 6"/>',
-    'arrow-up':'<path d="M12 20V4m-6 6 6-6 6 6"/>',
-    'download':'<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
-    'chevron-down':'<path d="m6 9 6 6 6-6"/>',
-    'menu':'<path d="M4 7h16M4 12h16M4 17h16"/>',
-    'close':'<path d="m6 6 12 12M18 6 6 18"/>'
-}
+ICON_ROOT=Path(__file__).resolve().parents[1]/'public/icons'
+def official_paths(name):
+    root=ET.parse(ICON_ROOT/(name+'.svg')).getroot()
+    for element in root.iter():element.tag=element.tag.split('}')[-1]
+    return ''.join(ET.tostring(child,encoding='unicode') for child in root)
+
+UI_PATHS={name:official_paths('x' if name=='close' else name) for name in ['arrow-up-right','arrow-right','arrow-left','arrow-up','download','chevron-down','menu','close','printer','mail','code-xml','moon','sun']}
 
 def icon(name):
     assert name in UI_PATHS
@@ -24,14 +23,25 @@ def render_ui_icons(html):
     edits=[]
     class Scan(HTMLParser):
         skip=0
+        controls=[]
         def handle_starttag(self,tag,attrs):
             if tag in ['svg','script','style','pre','code']:self.skip+=1
+            if tag in ['a','button']:self.controls.append(dict(attrs))
         def handle_endtag(self,tag):
             if tag in ['svg','script','style','pre','code']:self.skip-=1
+            if tag in ['a','button'] and self.controls:self.controls.pop()
         def handle_data(self,data):
             if self.skip:return
             updated=data
-            for glyph,name in glyphs.items():updated=updated.replace(glyph,icon(name))
+            attrs=self.controls[-1] if self.controls else {}
+            for glyph,name in glyphs.items():
+                if name=='arrow-up-right':
+                    href=attrs.get('href','')
+                    if attrs.get('data-icon') in UI_PATHS:name=attrs['data-icon']
+                    elif 'data-print' in attrs:name='printer'
+                    elif href.startswith('mailto:'):name='mail'
+                    elif href and not href.startswith(('https://','http://')):name='arrow-right'
+                updated=updated.replace(glyph,icon(name))
             if updated!=data:
                 line,col=self.getpos();start=offsets[line-1]+col;edits.append((start,start+len(data),updated))
     Scan(convert_charrefs=False).feed(html)
@@ -41,9 +51,7 @@ def render_ui_icons(html):
     return html.replace('<body>','<body>'+sprite,1)
 
 def outline(name):
-    paths={'moon':'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
-           'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'}
-    return f'<svg class="theme-icon icon-{name}" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{paths[name]}</svg>'
+    return f'<svg class="theme-icon icon-{name}" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">{UI_PATHS[name]}</svg>'
 
 def brand(name):
     paths={'LinkedIn':'M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM7.93 18.75H4.98V9.2h2.95v9.55ZM6.45 7.9a1.71 1.71 0 1 1 0-3.42 1.71 1.71 0 0 1 0 3.42Zm12.3 10.85H15.8V14.1c0-1.11-.02-2.54-1.55-2.54-1.55 0-1.79 1.21-1.79 2.46v4.73H9.5V9.2h2.83v1.31h.04c.39-.75 1.36-1.55 2.79-1.55 2.98 0 3.54 1.96 3.54 4.51v5.28Z',
