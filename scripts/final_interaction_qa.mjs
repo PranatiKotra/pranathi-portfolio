@@ -72,7 +72,7 @@ await sysPage.emulateMedia({colorScheme:'light'});await sysPage.waitForFunction(
 await system.close();results.passed.push('First visit follows system appearance and tracks system changes until a manual choice');
 const mobile=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,colorScheme:'light'});const mp=await mobile.newPage();await mp.goto(origin);
 for(const key of ['bronze','silver','gold']){await clickSurface(key,true,mp);assert(await mp.locator(`[data-layer-svg="${key}"]`).getAttribute('aria-pressed')==='true','Touch surface selected wrong layer');}
-await mp.evaluate(()=>scrollTo(0,0));await mp.getByRole('button',{name:'Menu',exact:false}).tap();
+await mp.evaluate(()=>scrollTo(0,0));await mp.getByRole('button',{name:'Open menu',exact:true}).tap();
 assert(await mp.getByRole('button',{name:'Switch to dark appearance',exact:true}).isVisible(),'Mobile appearance control hidden');
 await mp.getByRole('button',{name:'Switch to dark appearance',exact:true}).tap();assert(await mp.evaluate(()=>document.documentElement.dataset.theme)==='dark','Mobile theme tap failed');
 results.passed.push('Touch taps select all actual layers, and the mobile menu exposes a working appearance toggle');

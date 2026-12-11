@@ -933,15 +933,6 @@ summary::-webkit-details-marker {
   display:none
 }
 
-summary>span {
-  float:right;
-  font-size:16px
-}
-
-details[open] summary>span {
-  transform:rotate(45deg)
-}
-
 details p {
   margin-top:10px
 }
@@ -1942,18 +1933,6 @@ code {
     min-width:65px;
     min-height:44px;
     padding:10px 0 10px 15px
-  }
-
-  .menu-toggle span {
-    font-size:20px;
-    margin-left:10px;
-    display:inline-block;
-    vertical-align:-1px;
-    line-height:1
-  }
-
-  .menu-toggle[aria-expanded=true] span {
-    transform:rotate(45deg)
   }
 
   .site-nav {
