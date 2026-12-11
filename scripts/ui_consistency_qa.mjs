@@ -40,13 +40,19 @@ for(const engine of ['chromium','webkit']){
     assert(Math.abs((brand.y+brand.height/2)-(control.y+control.height/2))<5,'Header controls wrapped onto a second row');
     await toggle.tap();assert(await page.getByRole('button',{name:'Close menu',exact:true}).getAttribute('aria-expanded')==='true','Open state incorrect');
     assert(await page.locator('.menu-toggle .icon-close').isVisible()&&!await page.locator('.menu-toggle .icon-menu').isVisible(),'Menu icon state incorrect');
-    assert((await page.locator('.site-header').boundingBox()).height===head.height,'Dropdown shifted the page layout');
+    const expanded=await page.locator('.site-header').boundingBox();
+    const menu=await page.locator('#site-nav').boundingBox();
+    const openControl=await page.locator('.menu-toggle').boundingBox();
+    assert(expanded.height>head.height&&menu.y+menu.height<=expanded.y+expanded.height,'Menu is detached from the header');
+    assert(Math.abs(openControl.y-control.y)<1,'Opening the menu moved the header controls');
+    assert(await page.locator('#site-nav').evaluate(e=>getComputedStyle(e).position==='static'),'Menu overlays the page');
+    assert((await page.locator('main').boundingBox()).y>=expanded.y+expanded.height,'Menu overlaps page content');
     for(const link of await page.locator('#site-nav a').all()){
      const b=await link.boundingBox();assert(b&&b.x>=0&&b.x+b.width<=width&&b.height>=44,'Invalid navigation hit target');
     }
     await page.keyboard.press('Escape');assert(await toggle.getAttribute('aria-expanded')==='false','Escape failed');
     assert(await toggle.evaluate(e=>e===document.activeElement),'Escape did not restore focus');
-    results.menuChecks.push({engine,width,appearance,route,open_close_escape:true,header_stable:true,touch_targets:true});
+    results.menuChecks.push({engine,width,appearance,route,open_close_escape:true,header_controls_stable:true,in_flow_navigation:true,touch_targets:true});
    }
    results.routes.push({engine,width,appearance,route,renderedIcons:count});
   }
@@ -60,7 +66,7 @@ for(const engine of ['chromium','webkit']){
    const file=`${engine}-390-${appearance}-menu-open.png`;await page.screenshot({path:dir+'/'+file});results.screenshots.push(file);
    const nav=await page.locator('#site-nav').boundingBox();await page.touchscreen.tap(width-5,nav.y+nav.height+20);assert(await toggle.getAttribute('aria-expanded')==='false','Outside tap failed');
    await toggle.focus();await page.keyboard.press('Enter');await page.keyboard.press('Tab');assert(await page.locator('#site-nav a').first().evaluate(e=>e===document.activeElement),'Keyboard order failed');
-   await page.locator('#site-nav a').first().tap();assert(await toggle.getAttribute('aria-expanded')==='false','Navigation selection failed to close menu');
+   await Promise.all([page.waitForURL(url=>url.hash==='#projects',{waitUntil:'load'}),page.locator('#site-nav a').first().tap()]);assert(await toggle.getAttribute('aria-expanded')==='false','Navigation selection failed to close menu');
    await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await toggle.tap();await page.locator('.hero-actions .primary').focus();assert(await toggle.getAttribute('aria-expanded')==='false','Focus leaving header did not close menu');
    await toggle.tap();await page.setViewportSize({width:1440,height:900});await page.waitForFunction(()=>document.querySelector('.menu-toggle').getAttribute('aria-expanded')==='false');assert(await page.locator('#site-nav').isVisible(),'Desktop breakpoint reset failed');
    await page.setViewportSize({width,height:900});await page.locator('#site-nav').waitFor({state:'hidden'});
