@@ -1,4 +1,45 @@
 """Small local SVG icons; no font glyphs or remote icon dependencies."""
+from html.parser import HTMLParser
+
+UI_PATHS={
+    'arrow-up-right':'<path d="M7 17 17 7M7 7h10v10"/>',
+    'arrow-right':'<path d="M4 12h16m-6-6 6 6-6 6"/>',
+    'arrow-left':'<path d="M20 12H4m6-6-6 6 6 6"/>',
+    'arrow-up':'<path d="M12 20V4m-6 6 6-6 6 6"/>',
+    'download':'<path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/>',
+    'chevron-down':'<path d="m6 9 6 6 6-6"/>',
+    'menu':'<path d="M4 7h16M4 12h16M4 17h16"/>',
+    'close':'<path d="m6 6 12 12M18 6 6 18"/>'
+}
+
+def icon(name):
+    assert name in UI_PATHS
+    return f'<svg class="ui-icon icon-{name}" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="#ui-{name}"/></svg>'
+
+def render_ui_icons(html):
+    """Replace decorative text nodes without changing metadata, code or SVG art."""
+    glyphs={'↗':'arrow-up-right','→':'arrow-right','←':'arrow-left','↑':'arrow-up','↓':'download'}
+    offsets=[0]
+    for line in html.splitlines(keepends=True):offsets.append(offsets[-1]+len(line))
+    edits=[]
+    class Scan(HTMLParser):
+        skip=0
+        def handle_starttag(self,tag,attrs):
+            if tag in ['svg','script','style','pre','code']:self.skip+=1
+        def handle_endtag(self,tag):
+            if tag in ['svg','script','style','pre','code']:self.skip-=1
+        def handle_data(self,data):
+            if self.skip:return
+            updated=data
+            for glyph,name in glyphs.items():updated=updated.replace(glyph,icon(name))
+            if updated!=data:
+                line,col=self.getpos();start=offsets[line-1]+col;edits.append((start,start+len(data),updated))
+    Scan(convert_charrefs=False).feed(html)
+    for start,end,replacement in reversed(edits):html=html[:start]+replacement+html[end:]
+    symbols=''.join(f'<symbol id="ui-{name}" viewBox="0 0 24 24">{paths}</symbol>' for name,paths in UI_PATHS.items())
+    sprite=f'<svg class="icon-definitions" width="0" height="0" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">{symbols}</svg>'
+    return html.replace('<body>','<body>'+sprite,1)
+
 def outline(name):
     paths={'moon':'<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>',
            'sun':'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>'}

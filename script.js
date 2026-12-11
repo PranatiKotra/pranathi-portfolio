@@ -1,17 +1,35 @@
 /* All content is static HTML; JavaScript enhances controls only. */
 document.documentElement.classList.add('js');
+function createUiIcon(name) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(ns, 'svg');
+  Object.entries({class:'ui-icon icon-'+name,viewBox:'0 0 24 24',width:'16',height:'16',fill:'none',stroke:'currentColor','stroke-width':'1.65','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'}).forEach(([key,value]) => svg.setAttribute(key,value));
+  const use = document.createElementNS(ns, 'use');
+  use.setAttribute('href', '#ui-'+name); svg.append(use); return svg;
+}
 const menuToggle = document.querySelector('.menu-toggle');
 const nav = document.querySelector('.site-nav');
-function closeMenu() {
-  nav?.classList.remove('open');
-  menuToggle?.setAttribute('aria-expanded', 'false');
-}
-menuToggle?.addEventListener('click', () => {
-  const open = menuToggle.getAttribute('aria-expanded') !== 'true';
-  menuToggle.setAttribute('aria-expanded', String(open));
+// WebKit's default keyboard mode can skip links unless their tab stop is explicit.
+nav?.querySelectorAll('a').forEach(link => { link.tabIndex = 0; });
+function setMenu(open) {
   nav?.classList.toggle('open', open);
+  menuToggle?.setAttribute('aria-expanded', String(open));
+  menuToggle?.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  const label = menuToggle?.querySelector('[data-menu-label]');
+  if (label) label.textContent = open ? 'Close' : 'Menu';
+}
+function closeMenu() { setMenu(false); }
+menuToggle?.addEventListener('click', () => {
+  setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
 });
 nav?.addEventListener('click', event => { if (event.target.closest('a')) closeMenu(); });
+document.addEventListener('pointerdown', event => {
+  if (nav?.classList.contains('open') && !event.target.closest('.site-header')) closeMenu();
+});
+document.addEventListener('focusin', event => {
+  if (nav?.classList.contains('open') && !event.target.closest('.site-header')) closeMenu();
+});
+matchMedia('(max-width: 700px)').addEventListener('change', closeMenu);
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && nav?.classList.contains('open')) { closeMenu(); menuToggle?.focus(); }
 });
@@ -143,7 +161,7 @@ function renderArchitecture(key) {
   document.getElementById('architecture-description').textContent = data.description;
   const link = document.getElementById('architecture-source');
   link.href = 'https://github.com/PranatiKotra/databricks-fire-incidents-pipeline/blob/main/src/' + data.file;
-  link.textContent = 'Explore ' + data.file + ' ↗';
+  link.replaceChildren(document.createTextNode('Explore ' + data.file + ' '), createUiIcon('arrow-up-right'));
 }
 const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
 function selectTab(tab, nodeKey = tab.id.replace("tab-", "")) {

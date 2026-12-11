@@ -31,10 +31,10 @@ async page => {
   await page.evaluate(()=>localStorage.setItem('portfolio-theme','light'));
   await page.setViewportSize({width:390,height:844});
   await page.goto(origin);
-  await page.getByRole('button',{name:'Menu'}).click();
-  if (await page.getByRole('button',{name:'Menu'}).getAttribute('aria-expanded') !== 'true') throw Error('Menu failed to open');
+  await page.locator('.menu-toggle').click();
+  if (await page.locator('.menu-toggle').getAttribute('aria-expanded') !== 'true') throw Error('Menu failed to open');
   await page.keyboard.press('Escape');
-  if (await page.getByRole('button',{name:'Menu'}).getAttribute('aria-expanded') !== 'false') throw Error('Escape did not close menu');
+  if (await page.locator('.menu-toggle').getAttribute('aria-expanded') !== 'false') throw Error('Escape did not close menu');
   results.interactions.push('Mobile menu opens and Escape closes it, returning focus');
   await page.getByRole('button',{name:'03 Gold'}).click();
   if (!(await page.locator('#layer-description').innerText()).includes('Make the data useful')) throw Error('Layer explorer failed');
