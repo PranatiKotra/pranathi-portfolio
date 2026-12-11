@@ -49,7 +49,10 @@ function setTheme(dark) {
     if (button.classList.contains('appearance-toggle')) {
       const label = dark ? 'Switch to light appearance' : 'Switch to dark appearance';
       button.setAttribute('aria-label', label); button.title = label;
-    } else button.textContent = dark ? 'Light appearance' : 'Dark appearance';
+    } else {
+      const label = button.querySelector('[data-theme-label]');
+      if (label) label.textContent = dark ? 'Light appearance' : 'Dark appearance';
+    }
   });
   // Apply all surfaces and foregrounds together; retain normal control transitions.
   void document.documentElement.offsetWidth;
@@ -193,13 +196,32 @@ architectureNodes.forEach(node => {
   node.addEventListener('keydown',event=>{ if(['Enter',' '].includes(event.key)){event.preventDefault();activate();} });
 });
 const contactForm = document.getElementById('contactForm');
+function validateContactField(field) {
+  const error = document.getElementById(field.id+'-error');
+  let message = '';
+  if (!field.value.trim()) message = field.id === 'senderEmail' ? 'Enter your email address.' : 'Enter a message.';
+  else if (!field.validity.valid) message = field.id === 'senderEmail' ? 'Enter a valid email address, such as you@company.com.' : 'Keep your message within 4,000 characters.';
+  error.textContent = message; error.hidden = !message;
+  if (message) field.setAttribute('aria-invalid','true'); else field.removeAttribute('aria-invalid');
+  return !message;
+}
+if (contactForm) {
+  contactForm.noValidate = true;
+  contactForm.querySelector('[type="submit"]').disabled = false;
+  for (const id of ['senderEmail','contactMessage']) {
+    const field = document.getElementById(id);
+    field.addEventListener('input', () => { if (field.hasAttribute('aria-invalid')) validateContactField(field); });
+  }
+}
 contactForm?.addEventListener('submit', event => {
-  event.preventDefault(); if (!contactForm.reportValidity()) return;
+  event.preventDefault();
+  const fields = ['senderEmail','contactMessage'].map(id => document.getElementById(id));
+  const invalid = fields.filter(field => !validateContactField(field));
+  const status = document.getElementById('form-status');
+  if (invalid.length) { status.textContent = ''; invalid[0].focus(); return; }
   const email = document.getElementById('senderEmail').value.trim();
   const type = document.getElementById('contactType').value;
   const message = document.getElementById('contactMessage').value.trim();
-  const status = document.getElementById('form-status');
-  if (!message) { status.textContent = 'Please add a message before opening your draft.'; document.getElementById('contactMessage').focus(); return; }
   const body = `Hello Pranathi,\n\nType: ${type}\nMy email: ${email}\n\n${message}\n`;
   window.location.href = `mailto:pranatikotra@gmail.com?subject=${encodeURIComponent(type + ' inquiry from portfolio')}&body=${encodeURIComponent(body)}`;
   status.textContent = 'Your email app has been requested. If no draft opens, email pranatikotra@gmail.com directly.';
