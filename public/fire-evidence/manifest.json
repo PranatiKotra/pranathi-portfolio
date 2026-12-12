@@ -1,0 +1,41 @@
+﻿[
+    {
+        "file":  "dlt-completed.png",
+        "source_filename":  "Screenshot 2026-01-22 172418.png",
+        "source_sha256":  "fcad859ef2279764946a5966cf630c5bd028ad4c948a5b4d9974e9a241199702",
+        "crop_xywh":  [
+                          0,
+                          80,
+                          1120,
+                          760
+                      ],
+        "sha256":  "e2f7930499ba94eb21bd93c3bd219b201234e4e7120e6b5e6262c1deb0f05c48",
+        "description":  "Completed run status and both dependency graphs; workspace identity panel and unused toolbar excluded."
+    },
+    {
+        "file":  "batch-delta-created.png",
+        "source_filename":  "Screenshot 2026-01-27 001524.png",
+        "source_sha256":  "942a421acda395ec6c8104109a14450925aa3fb6ccb1b097fb9e705cf2534d54",
+        "crop_xywh":  [
+                          8,
+                          0,
+                          756,
+                          465
+                      ],
+        "sha256":  "3a4a53873be64a9e953584747ac7c4b4caaf1eefc82f37232d3558d1087841fb",
+        "description":  "Delta table creation cell and output; outer margins trimmed."
+    },
+    {
+        "file":  "bronze-column-mapping.png",
+        "source_filename":  "Screenshot 2026-01-27 015323.png",
+        "source_sha256":  "a27f2026bd9e6e5c41a1c02b03fb569098532731ee3343560b576144d67ef479",
+        "crop_xywh":  [
+                          5,
+                          15,
+                          615,
+                          397
+                      ],
+        "sha256":  "d94e533a0d4dfdf56cb98d5ba0001b1f0feaaa81df6093d95a5d4ac8d0d1569f",
+        "description":  "Revised Bronze SQL with column mapping; outer margins trimmed."
+    }
+]
