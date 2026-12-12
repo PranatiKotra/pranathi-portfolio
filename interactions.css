@@ -1,4 +1,24 @@
 /* Interaction layer: the approved palette and geometry, shared across themes. */
+.notebook-captures { margin-block:72px; }
+.capture-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+.capture-card { margin:0; padding:24px; min-width:0; border:1px solid var(--line); border-radius:var(--radius); background:var(--paper); }
+.capture-feature { grid-column:1 / -1; }
+.capture-heading { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px 20px; align-items:center; margin-bottom:18px; }
+.capture-heading .eyebrow { margin:0; }
+.capture-heading .mono { color:var(--muted); font-size:11px; }
+.capture-image-link { display:block; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#10171d; }
+.capture-image-link img { display:block; width:100%; height:auto; }
+.capture-card figcaption { margin-top:20px; }
+.capture-card h3 { font-size:20px; line-height:1.4; margin:0 0 8px; }
+.capture-card figcaption p,.capture-footnote { color:var(--muted); font-size:13px; line-height:1.8; }
+.capture-card .text-link { margin-top:12px; min-height:44px; }
+.capture-footnote { margin-top:18px; }
+@media(max-width:700px) {
+  .notebook-captures { margin-block:48px; }
+  .capture-grid { grid-template-columns:minmax(0,1fr); gap:20px; }
+  .capture-card { padding:16px; }
+  .capture-card h3 { font-size:18px; }
+}
 .theme-changing *, .theme-changing *::before, .theme-changing *::after { transition:none!important; }
 :root {
   --text-ui:12px; --text-support:12px; --text-meta:11px;

@@ -16,7 +16,7 @@
     ],
     "repo": "https://github.com/PranatiKotra/databricks-fire-incidents-pipeline",
     "intro": "In this project, I explore three ways to process San Francisco fire-call and incident data: batch SQL, incremental file ingestion and declarative lakehouse layers.",
-    "scope": "The walkthrough follows the batch and streaming code, then looks at a Bronze–Silver–Gold design using Delta Live Tables.",
+    "scope": "The walkthrough follows batch and streaming code, then explores Bronze–Silver–Gold SQL alongside a saved completed DLT run from the learning environment.",
     "sections": [
       {
         "id": "problem",
@@ -48,7 +48,8 @@
         "body": [
           "The batch example uses USING DELTA with explicit DBFS storage locations under hive_metastore. Streaming writes use fire_calls_str_delta and fire_incidents_str_delta.",
           "The declarative SQL defines Bronze CSV ingestion, Silver column selection and Gold aggregates. These include call counts, average delay by call type and city, and positive injury totals by city and ZIP code.",
-          "The three examples offer different approaches to the same datasets: explicit SQL transformations, incremental file processing and a dependency-driven lakehouse design."
+          "The three examples offer different approaches to the same datasets: explicit SQL transformations, incremental file processing and a dependency-driven lakehouse design.",
+          "A saved pipeline view from 22 January 2026 shows both the Fire Calls and Fire Incidents branches completed. The revised SQL adds Delta column mapping and explicit source-header aliases, and carries City into the Fire Calls Silver table."
         ]
       },
       {
@@ -56,7 +57,7 @@
         "title": "Checking the data",
         "body": [
           "The notebooks use DESCRIBE statements, row counts and sample queries to inspect schemas and results. Type conversions make the intended analytical structure easier to read.",
-          "The saved notebook output below the walkthrough shows one historical query: average delay grouped by call type. It is an analytical result, rather than a processing-speed measurement."
+          "The saved notebook output here shows one historical query: average delay grouped by call type. The completed pipeline graph is a separate view of execution status; neither image is a processing-speed measurement or a reconciliation of all output rows."
         ]
       },
       {
@@ -73,9 +74,41 @@
         "body": [
           "Make the examples reproducible with documented input files, runtime requirements and configurable paths. The repository currently expects externally staged CSVs and environment-specific DBFS locations.",
           "Validate CSV header handling and schema alignment: the Python reads do not explicitly set header=true. Add automated quality checks, duplicate-handling tests and stop/restart tests for the streaming checkpoints.",
-          "Run the declarative design in a configured pipeline and validate its outputs. The saved DLT export covers syntax validation; a successful pipeline run is still a next step. Scheduling, quality expectations and operational monitoring also remain to be added.",
+          "Reproduce the historical DLT run in a documented environment and reconcile its Gold aggregates against known inputs. A saved screenshot now records completion, while automated quality expectations, scheduling and operational monitoring remain to be added.",
           "Measure processing time, throughput and recovery behavior with a repeatable workload before drawing performance conclusions. CDC, MERGE-based updates and storage tuning are possible later extensions, rather than features of the current examples."
         ]
+      }
+    ],
+    "screenshots": [
+      {
+        "file": "dlt-completed.png",
+        "width": 1120,
+        "height": 760,
+        "label": "01 / Declarative layers",
+        "date": "22 Jan 2026",
+        "title": "Both dataset branches, completed.",
+        "alt": "Databricks run marked Completed on 22 January 2026 at 5:23 PM. Fire Calls branches from Bronze through Silver into three Gold tables; Fire Incidents has its own completed Bronze, Silver and Gold chain.",
+        "caption": "The saved Sffd_Pipeline graph shows both Bronze–Silver–Gold paths completed in the learning environment. It records a historical run; validating the aggregate values and making the run reproducible remain next steps."
+      },
+      {
+        "file": "batch-delta-created.png",
+        "width": 756,
+        "height": 465,
+        "label": "02 / Batch SQL",
+        "date": "Captured 27 Jan 2026",
+        "title": "From a view to a Delta table.",
+        "alt": "Successful Databricks SQL cell creates fire_calls_delta using Delta at the stage1_spark/sffirecalls DBFS location from the fire_calls view.",
+        "caption": "The simple notebook materializes fire_calls as a Delta table at an explicit DBFS location. The successful DDL cell reports no rows returned; this is not a count of input records."
+      },
+      {
+        "file": "bronze-column-mapping.png",
+        "width": 615,
+        "height": 397,
+        "label": "03 / Schema handling",
+        "date": "Captured 27 Jan 2026",
+        "title": "Keep the source headers readable.",
+        "alt": "Revised Fire Calls Bronze SQL sets delta.columnMapping.mode to name before reading CSV files with header and inferSchema set to true.",
+        "caption": "The revised Bronze definition enables Delta column mapping for source headers containing spaces. Silver then aliases the fields used by the analytical tables."
       }
     ]
   },
